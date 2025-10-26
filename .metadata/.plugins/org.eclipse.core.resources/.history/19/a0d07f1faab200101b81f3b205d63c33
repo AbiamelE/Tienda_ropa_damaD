@@ -1,0 +1,52 @@
+package com.tienda.clientes.service;
+
+import com.tienda.clientes.dao.ClienteRepository;
+import com.tienda.clientes.dto.ClienteDTO;
+import com.tienda.clientes.model.Cliente;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class ClienteService {
+  private final ClienteRepository repo;
+  public ClienteService(ClienteRepository repo){ this.repo = repo; }
+
+  @Transactional(readOnly = true)
+  public List<ClienteDTO> listar() {
+    return repo.findAll().stream().map(this::toDTO).toList();
+  }
+
+  @Transactional
+  public ClienteDTO guardar(ClienteDTO dto) {
+    // Si viene id => actualizar; si no => crear
+    Cliente c = (dto.id() == null)
+        ? new Cliente()
+        : repo.findById(dto.id())
+              .orElseThrow(() -> new IllegalArgumentException("Cliente no encontrado"));
+
+    c.setNombre(dto.nombre());
+    c.setTelefono(dto.telefono());
+    c.setEmail(dto.email());
+    c.setEstatus(dto.estatus());
+    c.setFechaRegistro(dto.fechaRegistro());
+
+    return toDTO(repo.save(c));
+  }
+
+  @Transactional(readOnly = true)
+  public ClienteDTO obtener(Long id) {
+    return toDTO(
+      repo.findById(id).orElseThrow(() -> new IllegalArgumentException("Cliente no encontrado"))
+    );
+  }
+
+  @Transactional
+  public void eliminar(Long id) { repo.deleteById(id); }
+
+  private ClienteDTO toDTO(Cliente c){
+    return new ClienteDTO(c.getId(), c.getNombre(), c.getTelefono(), c.getEmail(),
+                          c.getEstatus(), c.getFechaRegistro());
+  }
+}

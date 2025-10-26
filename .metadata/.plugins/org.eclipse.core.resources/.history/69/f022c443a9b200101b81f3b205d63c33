@@ -1,0 +1,37 @@
+package com.tienda.clientes.dto;
+
+import java.time.LocalDate;
+
+public record ClienteDTO(
+    Long id,
+    String nombre,
+    String telefono,
+    String email,
+    String estatus,
+    LocalDate fechaRegistro
+) {
+
+	public Long id() {
+		return id;
+	}
+
+	public String nombre() {
+		return nombre;
+	}
+
+	public String telefono() {
+		return telefono;
+	}
+
+	public String email() {
+		return email;
+	}
+
+	public String estatus() {
+		return estatus;
+	}
+
+	public LocalDate fechaRegistro() {
+		return fechaRegistro;
+	}
+}

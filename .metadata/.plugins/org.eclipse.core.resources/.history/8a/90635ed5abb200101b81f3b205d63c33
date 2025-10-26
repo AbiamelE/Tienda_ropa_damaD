@@ -1,0 +1,5 @@
+package com.tienda.productos.model;
+
+public class Familia {
+
+}

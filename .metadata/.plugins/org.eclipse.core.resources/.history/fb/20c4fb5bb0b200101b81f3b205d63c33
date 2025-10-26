@@ -1,0 +1,5 @@
+package com.tienda.usuarios.model;
+
+public class Rol {
+
+}

@@ -1,0 +1,5 @@
+package com.tienda.usuarios.dao;
+
+public interface UsuarioRolRepository {
+
+}
