@@ -1,14 +1,16 @@
 spring:
   datasource:
-    url: "jdbc:sqlserver://localhost;instanceName=SQLEXPRESS;databaseName=TiendaRopaDamaD;encrypt=true;trustServerCertificate=true"
+    url: "jdbc:sqlserver://localhost:1433;databaseName=TiendaRopaDamaD;encrypt=false;trustServerCertificate=true"
     username: tienda_app
     password: Sleepy_12
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
   jpa:
     hibernate:
-      ddl-auto: none    
+      ddl-auto: none
     properties:
       hibernate.dialect: org.hibernate.dialect.SQLServerDialect
-    show-sql: true       
+    show-sql: true
+
 server:
   port: 8080

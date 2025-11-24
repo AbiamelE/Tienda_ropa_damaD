@@ -1,0 +1,138 @@
+<section class="head">
+  <h2>Usuarios</h2>
+  <div class="actions">
+    <button class="btn" (click)="nuevo()">+ Agregar nuevo usuario</button>
+    <button class="btn ghost" (click)="cargar()">↻ Actualizar</button>
+  </div>
+</section>
+
+<div *ngIf="cargando()">Cargando…</div>
+<div *ngIf="error() as e" class="error">{{ e }}</div>
+
+<!-- Tabla -->
+<div class="table">
+  <div class="trow thead">
+    <div>ID</div><div>Nombre</div><div>Email</div><div>Activo</div><div>Acciones</div>
+  </div>
+
+  <div class="trow" *ngFor="let u of usuarios()">
+    <div>{{ u.id }}</div>
+    <div>{{ u.nombre }}</div>
+    <div>{{ u.email }}</div>
+    <div>
+      <span class="pill" [class.on]="u.activo"> {{ u.activo ? 'Sí' : 'No' }} </span>
+    </div>
+    <div class="row-actions">
+      <button class="mini" (click)="editar(u)">Editar</button>
+      <button class="mini" (click)="abrirPass(u)">Password</button>
+      <button class="mini" (click)="abrirRoles(u)">Roles</button>
+      <button class="mini danger" (click)="eliminar(u)">Borrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Form crear/editar -->
+<div class="modal" *ngIf="mostrarForm()">
+  <div class="card">
+    <h3>{{ modoEdicion() == null ? 'Nuevo usuario' : 'Editar usuario' }}</h3>
+
+    <form [formGroup]="formUsuario" (ngSubmit)="guardar()">
+      <label>Nombre
+        <input type="text" formControlName="nombre" />
+      </label>
+
+      <label>Email
+        <input type="email" formControlName="email" />
+      </label>
+
+      <label class="switch">
+        <input type="checkbox" formControlName="activo" />
+        <span>Activo</span>
+      </label>
+
+      <ng-container *ngIf="modoEdicion() == null">
+        <label>Password (solo al crear)</label>
+            <div class="input-pass">
+                <input
+                [type]="verPwdCreate() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                />
+                <button type="button"
+                        class="eye"
+                        (click)="verPwdCreate.set(!verPwdCreate())"
+                        [attr.aria-pressed]="verPwdCreate()"
+                        [title]="verPwdCreate() ? 'Ocultar' : 'Mostrar'">
+                {{ verPwdCreate() ? '🔒' : '🔓' }}
+                </button>
+            </div>
+      </ng-container>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" (click)="cancelarForm()">Cancelar</button>
+        <button type="submit" class="btn">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal cambio de contraseña -->
+<div class="modal" *ngIf="mostrarPass() as idPass">
+  <div class="card">
+    <h3>
+      Cambiar contraseña para {{ usuarioPass()?.nombre }} (ID {{ idPass }})
+    </h3>
+
+    <form [formGroup]="formPassword" (ngSubmit)="guardarPass()">
+      <label>Nuevo password</label>
+      <div class="input-pass">
+        <input
+          [type]="verPwd() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="new-password"
+        />
+        <button type="button"
+                class="eye"
+                (click)="toggleVerPwd()"
+                [attr.aria-pressed]="verPwd()"
+                [title]="verPwd() ? 'Ocultar' : 'Mostrar'">
+          {{ verPwd() ? '🔒' : '🔓' }}
+        </button>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" (click)="cerrarPass()">Cancelar</button>
+        <button type="submit" class="btn">Actualizar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Panel asignación de roles -->
+<div class="drawer" *ngIf="panelRoles() as idU">
+  <div class="drawer-card">
+    <div class="drawer-head">
+      <h3>Roles del usuario {{ usuarioSeleccionado()?.nombre }} (ID {{ idU }})</h3>
+      <button class="btn ghost" (click)="cerrarRoles()">Cerrar</button>
+    </div>
+
+    <div class="roles-grid">
+      <div class="rol" *ngFor="let r of roles()">
+        <span>{{ r.nombre }}</span>
+
+        <div class="r-actions">
+          <span class="badge" [class.on]="asignados().has(r.id!)">
+            {{ asignados().has(r.id!) ? 'Asignado' : 'No asignado' }}
+          </span>
+
+          <button class="mini"
+                  [class.primary]="!asignados().has(r.id!)"
+                  [class.danger]="asignados().has(r.id!)"
+                  (click)="toggleRol(r.id!)">
+            {{ asignados().has(r.id!) ? 'Quitar' : 'Asignar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

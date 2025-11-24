@@ -1,5 +1,0 @@
-package com.tienda.ventas.dao;
-
-public interface MovimientoInvRepository {
-
-}

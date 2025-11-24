@@ -1,0 +1,101 @@
+:root { --nd-morado:#8e6cc6; --nd-strong:#7b59b6; }
+
+.head{
+  display:flex; align-items:center; justify-content:space-between;
+  margin:6px 0 14px;
+}
+.btn{
+  background:var(--nd-morado); border:1px solid transparent; color:#fff;
+  padding:8px 12px; border-radius:10px; cursor:pointer;
+}
+.btn:hover{ background:var(--nd-strong); }
+.btn.ghost{ background:transparent; color:var(--nd-strong); border-color:rgba(0,0,0,.1); }
+.btn.ghost:hover{ background:rgba(142,108,198,.08); }
+.mini{ padding:6px 10px; border-radius:8px; border:1px solid rgba(0,0,0,.1); background:#fff; cursor:pointer; }
+.mini.danger{ border-color:#e88; color:#b44; }
+.error{ color:#b22; margin:8px 0; }
+
+.table{ display:grid; gap:8px; }
+.trow{ display:grid; grid-template-columns: 80px 1fr 1.2fr 110px 340px; gap:12px; align-items:center;
+       padding:10px; background:rgba(255,255,255,.9); border:1px solid rgba(0,0,0,.06); border-radius:12px;
+       box-shadow:0 6px 18px rgba(142,108,198,.08);
+}
+
+.thead{ font-weight:700; background:transparent; box-shadow:none; border:none; }
+.pill{ padding:4px 8px; border-radius:999px; background:#eee; }
+.pill.on{ background:rgba(142,108,198,.18); color:#4a3a6e; }
+.row-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+.modal{
+  position:fixed; inset:0; background:rgba(0,0,0,.25);
+  display:grid; place-items:center; z-index:50;
+}
+.card{
+  width:min(520px, 92vw); background:#fff; border-radius:18px; padding:18px;
+  border:1px solid rgba(0,0,0,.06); box-shadow:0 12px 30px rgba(0,0,0,.15);
+}
+label{ display:grid; gap:6px; margin:10px 0; }
+input[type="text"], input[type="email"], input[type="password"]{
+  padding:10px 12px; border:1px solid rgba(0,0,0,.12); border-radius:10px;
+  background:#fff; outline:none;
+}
+.switch{ display:flex; align-items:center; gap:8px; }
+.form-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:10px; }
+
+.drawer{
+  position:fixed; inset:0; background:rgba(0,0,0,.25); z-index:45;
+  display:flex; justify-content:flex-end;
+}
+.drawer-card{
+  height:100%; width:min(520px, 92vw); background:#fff; border-left:1px solid rgba(0,0,0,.06);
+  padding:16px; overflow:auto;
+}
+.drawer-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.roles-grid{ display:grid; gap:8px; }
+.rol{ display:flex; align-items:center; justify-content:space-between; padding:10px; border:1px solid rgba(0,0,0,.08); border-radius:10px; background:#fafafa; }
+.r-actions{ display:flex; gap:8px; }
+
+.badge { padding:4px 8px; border-radius:999px; background:#eee; }
+.badge.on { background:rgba(142,108,198,.18); color:#4a3a6e; }
+.mini.primary { border-color: rgba(142,108,198,.4); color:#4a3a6e; }
+
+.input-pass { position: relative; }
+.input-pass input { width: 100%; padding-right: 40px; }
+.input-pass .eye{
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: 0; background: transparent; cursor: pointer; font-size: 18px;
+  line-height: 1; padding: 4px;
+}
+
+/* Evita desbordes visuales del contenido posicionado */
+.modal .card { overflow: hidden; }
+
+/* Campo de contraseña con botón interno */
+.input-pass{
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.input-pass input{
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;   /* <-- clave para que el padding no “crezca” el input */
+  padding-right: 44px;      /* deja espacio al botón (antes 40px) */
+}
+
+/* Botón (candado/ojito) dentro del input */
+.input-pass .eye{
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px;
+  color: var(--nd-strong, #7b59b6);
+}

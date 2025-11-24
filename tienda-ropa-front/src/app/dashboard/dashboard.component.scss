@@ -1,0 +1,13 @@
+.dash {
+  max-width: 1200px; margin: 24px auto; padding: 0 16px;
+  h2 { margin: 0 0 12px; }
+  .grid {
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+  }
+  .card {
+    border: 1px solid #eef2f7; border-radius: 12px; padding: 16px;
+    background: #fff; box-shadow: 0 4px 12px rgba(2,6,23,.06);
+    font-weight: 600; color: #0f172a;
+  }
+}

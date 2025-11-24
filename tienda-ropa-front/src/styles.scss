@@ -1,0 +1,29 @@
+/* You can add global styles to this file, and also import other style files */
+:root{
+  /* Tonos del logo */
+  --nd-morado:#8e6cc6;
+  --nd-strong:#7b59b6;
+  --nd-purple: #6f3a9e;      /* morado principal */
+  --nd-purple-2: #51298a;    /* morado profundo (hover) */
+  --nd-purple-3: #7f49b0;    /* morado claro (degradados) */
+  --nd-gold:   #c9a34a;      /* dorado del marco */
+  --nd-ink:    #0f172a;      /* texto */
+}
+
+/* Utilidad general: botón morado */
+.btn-nd {
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--nd-purple-3), var(--nd-purple));
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: .15px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(111,58,158,.25);
+  transition: transform .03s ease, filter .15s ease, box-shadow .15s ease;
+
+  &:hover    { filter: brightness(1.03); box-shadow: 0 8px 22px rgba(111,58,158,.28); }
+  &:active   { transform: translateY(1px); }
+  &:disabled { opacity: .6; cursor: not-allowed; }
+}

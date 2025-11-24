@@ -1,0 +1,112 @@
+:root{
+  --nd-morado:#8e6cc6;
+  --nd-morado-strong:#7b59b6;
+  --nd-text:#2b2b2b;
+  --nd-bg:#f9f7fb;
+}
+
+.bg-wall-main{
+  position:fixed; inset:0;
+  width:100%; height:100%; object-fit:cover;
+  opacity:.12;
+  filter: sepia(100%) saturate(450%) hue-rotate(310deg) brightness(1.05) contrast(.95);
+  pointer-events:none; z-index:-1;
+}
+
+/* Topbar */
+.topbar{
+  position:sticky; top:0; z-index:10;
+  display:flex; align-items:center; gap:12px;
+  height:64px; padding:0 16px;
+  background:rgba(255,255,255,.78);
+  backdrop-filter: blur(6px);
+  border-bottom:1px solid rgba(0,0,0,.05);
+}
+.burger{
+  border:0; background:transparent; font-size:20px; cursor:pointer;
+  padding:8px 10px; border-radius:10px;
+}
+.burger:hover{ background:rgba(142,108,198,.08); }
+.brandbox{ display:flex; align-items:center; gap:10px; }
+.brand-mini{ width:32px; height:32px; border-radius:999px; object-fit:cover; }
+.appname{ font-weight:600; color:var(--nd-text); }
+.spacer{ flex:1; }
+.userbox{ display:flex; align-items:center; gap:12px; }
+.btn-ghost{
+  background:transparent; border:1px solid rgba(142,108,198,.45);
+  color:var(--nd-morado-strong); padding:8px 12px; border-radius:10px; cursor:pointer;
+}
+.btn-ghost:hover{ background:rgba(142,108,198,.08); }
+
+/* Layout base: sidebar + contenido */
+.layout{
+  display:grid;
+  grid-template-columns: 260px 1fr;
+  min-height: calc(100dvh - 64px);
+}
+.layout.collapsed{ grid-template-columns: 80px 1fr; }
+
+/* Sidebar */
+.sidebar{
+  position:sticky; top:64px; align-self:start;
+  height: calc(100dvh - 64px);
+  padding:14px 10px;
+  background:rgba(255,255,255,.85);
+  border-right:1px solid rgba(0,0,0,.05);
+  backdrop-filter: blur(6px);
+}
+.nav{ display:flex; flex-direction:column; gap:8px; }
+
+.navbtn{
+  --ink: rgba(142,108,198,.18); /* color del “pintado” */
+  position:relative; overflow:hidden;
+  display:flex; align-items:center; gap:12px;
+  padding:12px 14px; border-radius:14px; text-decoration:none; color:inherit;
+  background: rgba(255,255,255,.9);
+  border:1px solid rgba(0,0,0,.05);
+  transition: transform .07s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+  cursor:pointer;
+}
+.navbtn:hover{
+  border-color: rgba(142,108,198,.35);
+  box-shadow: 0 8px 22px rgba(142,108,198,.18);
+}
+.navbtn:active{ transform: translateY(1px); }
+/* Ruta activa */
+.navbtn.active{
+  background: rgba(142,108,198,.12);
+  border-color: rgba(142,108,198,.45);
+}
+
+/* Ripple “pintado” */
+@keyframes ink {
+  0%   { transform: translate(-50%,-50%) scale(0);    opacity:.30; }
+  80%  { transform: translate(-50%,-50%) scale(1);    opacity:.15; }
+  100% { transform: translate(-50%,-50%) scale(1.15); opacity:0; }
+}
+.navbtn::after{
+  content:"";
+  position:absolute; left:var(--ripple-x,50%); top:var(--ripple-y,50%);
+  width:260px; height:260px; border-radius:50%;
+  background: rgba(142,108,198,.20);
+  transform: translate(-50%,-50%) scale(0);
+  opacity:0; pointer-events:none;
+}
+.navbtn.rippling::after{ animation: ink .5s ease-out forwards; }
+
+/* Iconos y etiquetas */
+.icon{ width:22px; text-align:center; }
+.layout.collapsed .label{ display:none; }
+
+/* Contenido */
+.content{
+  max-width:1200px; width:100%;
+  margin: 0 auto; padding: 24px 24px 48px;
+}
+.page-head h2{ font-size:2rem; margin:8px 0 4px; color:var(--nd-text); }
+.page-head p{ color:#686873; margin:0 0 18px; }
+
+/* Responsive */
+@media (max-width: 920px){
+  .layout{ grid-template-columns: 80px 1fr; }
+}

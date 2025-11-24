@@ -35,6 +35,7 @@
   <path value="C:/Users/est24/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.3.4/spring-boot-autoconfigure-3.3.4.jar"/>
   <path value="C:/Users/est24/.m2/repository/ch/qos/logback/logback-core/1.5.8/logback-core-1.5.8.jar"/>
   <path value="C:/Users/est24/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.10.3/junit-jupiter-api-5.10.3.jar"/>
+  <path value="C:/Users/est24/.m2/repository/org/springframework/security/spring-security-crypto/6.3.3/spring-security-crypto-6.3.3.jar"/>
   <path value="C:/Users/est24/.m2/repository/org/springframework/spring-web/6.1.13/spring-web-6.1.13.jar"/>
   <path value="C:/Users/est24/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.3.4/spring-boot-starter-json-3.3.4.jar"/>
   <path value="C:/Users/est24/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar"/>
@@ -109,7 +110,6 @@
   <path value="C:/Users/est24/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.5/jaxb-runtime-4.0.5.jar"/>
  </paths>
  <validation>
-  <core validator-id="jboss.cdi.core"/>
   <el/>
  </validation>
  <aliases/>

@@ -1,0 +1,37 @@
+<div class="login-page">
+  <img src="assets/img/wall_tr.jpeg" alt="" class="bg-wall" aria-hidden="true" />
+
+  <div class="card">
+    <img class="brand" src="assets/img/logo_tr.jpeg" alt="Novedades Domínguez" />
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label for="idUsuario">ID Usuario</label>
+      <div class="field-row">
+        <input id="idUsuario" type="number" formControlName="idUsuario"
+               placeholder="Ingrese su ID de usuario" />
+      </div>
+
+      <label for="password">Password</label>
+      <div class="field-row">
+        <input id="password" [type]="show ? 'text' : 'password'"
+               formControlName="password" placeholder="Ingrese su contraseña" />
+        <button
+          type="button"
+          class="icon-btn outside"
+          (click)="togglePwd()"
+          [attr.aria-pressed]="show"
+          [attr.aria-label]="show ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          title="{{ show ? 'Ocultar' : 'Mostrar' }}"
+        >
+         {{ show ? '🔒' : '🔓' }}
+        </button>
+      </div>
+
+      <button class="btn-nd w-full" type="submit" [disabled]="loading || form.invalid">
+        Ingresar
+      </button>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+    </form>
+  </div>
+</div>

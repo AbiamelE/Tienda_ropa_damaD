@@ -1,0 +1,5 @@
+package com.tienda.login.controller;
+
+public class AuthController {
+
+}

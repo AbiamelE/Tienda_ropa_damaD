@@ -1,5 +1,0 @@
-package com.tienda.apartados.dao;
-
-public interface ApartadoRepository {
-
-}

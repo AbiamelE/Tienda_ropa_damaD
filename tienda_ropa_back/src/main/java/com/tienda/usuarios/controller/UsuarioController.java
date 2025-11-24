@@ -9,62 +9,70 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/usuarios")
+@CrossOrigin(origins = "*") // habilita peticiones desde cualquier front (Angular, etc.)
 public class UsuarioController {
 
   private final UsuarioService service;
-  public UsuarioController(UsuarioService service){ this.service = service; }
 
-  // ---- Usuarios ----
+  public UsuarioController(UsuarioService service) {
+    this.service = service;
+  }
+
   @GetMapping
-  public List<Usuario> listarUsuarios(){ return service.listarUsuarios(); }
+  public List<Usuario> listarUsuarios() {
+    // usa findAllNative()
+    return service.listarUsuarios();
+  }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public Usuario crearUsuario(@RequestBody Usuario u,
-                              @RequestParam String password){
-    return service.crearUsuario(u, password);
+  public Usuario crearUsuario(@RequestBody Usuario usuario,
+                              @RequestParam String password) {
+    return service.crearUsuario(usuario, password);
   }
 
   @PutMapping("/{id}")
-  public Usuario actualizarUsuario(@PathVariable Long id, @RequestBody Usuario u){
-    return service.actualizarUsuario(id, u);
+  public Usuario actualizarUsuario(@PathVariable Long id, @RequestBody Usuario usuario) {
+    return service.actualizarUsuario(id, usuario);
   }
 
   @PostMapping("/{id}/password")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void actualizarPassword(@PathVariable Long id, @RequestParam String password){
+  public void actualizarPassword(@PathVariable Long id, @RequestParam String password) {
     service.actualizarPassword(id, password);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void eliminarUsuario(@PathVariable Long id){
+  public void eliminarUsuario(@PathVariable Long id) {
     service.eliminarUsuario(id);
   }
 
-  // ---- Roles ----
   @GetMapping("/roles")
-  public List<Rol> listarRoles(){ return service.listarRoles(); }
+  public List<Rol> listarRoles() {
+    return service.listarRoles();
+  }
 
   @PostMapping("/roles")
   @ResponseStatus(HttpStatus.CREATED)
-  public Rol crearRol(@RequestBody Rol r){ return service.crearRol(r); }
+  public Rol crearRol(@RequestBody Rol rol) {
+    return service.crearRol(rol);
+  }
 
-  // ---- Asignación de roles ----
   @PostMapping("/{idUsuario}/roles/{idRol}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void asignarRol(@PathVariable Long idUsuario, @PathVariable Long idRol){
+  public void asignarRol(@PathVariable Long idUsuario, @PathVariable Long idRol) {
     service.asignarRol(idUsuario, idRol);
   }
 
   @GetMapping("/{idUsuario}/roles")
-  public List<UsuarioRol> rolesDeUsuario(@PathVariable Long idUsuario){
+  public List<UsuarioRol> rolesDeUsuario(@PathVariable Long idUsuario) {
     return service.rolesDeUsuario(idUsuario);
   }
 
   @DeleteMapping("/{idUsuario}/roles/{idRol}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void quitarRol(@PathVariable Long idUsuario, @PathVariable Long idRol){
+  public void quitarRol(@PathVariable Long idUsuario, @PathVariable Long idRol) {
     service.quitarRol(idUsuario, idRol);
   }
 }

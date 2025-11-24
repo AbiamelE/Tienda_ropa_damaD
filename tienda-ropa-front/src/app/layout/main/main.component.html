@@ -1,0 +1,73 @@
+<img src="assets/img/wall_tr.jpeg" class="bg-wall-main" alt="" aria-hidden="true" />
+
+<header class="topbar">
+  <button class="burger" type="button" (click)="toggleSidebar()" aria-label="Alternar menú">☰</button>
+
+  <div class="brandbox">
+    <img src="assets/img/logo_tr.jpeg" alt="Novedades Domínguez" class="brand-mini" />
+    <span class="appname">Ropa y novedades Domínguez</span>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="userbox" *ngIf="auth.user() as u">
+    <span>Hola, {{ u.nombre }}</span>
+    <button class="btn-ghost" (click)="logout()">Salir</button>
+  </div>
+</header>
+
+<div class="layout" [class.collapsed]="collapsed">
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <nav class="nav">
+      <a class="navbtn"
+         routerLink="/dashboard"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         (click)="ripple($event)">
+        <span class="icon">🏠</span><span class="label">Home</span>
+      </a>
+
+      <a class="navbtn"
+         routerLink="/usuarios"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         (click)="ripple($event)">
+        <span class="icon">👤</span><span class="label">Usuarios</span>
+      </a>
+
+      <a class="navbtn"
+         routerLink="/roles"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         (click)="ripple($event)">
+        <span class="icon">🔐</span><span class="label">Roles</span>
+      </a>
+
+      <a class="navbtn"
+         routerLink="/inventario"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         (click)="ripple($event)">
+        <span class="icon">📦</span><span class="label">Inventario</span>
+      </a>
+
+      <a class="navbtn"
+         routerLink="/ventas"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         (click)="ripple($event)">
+        <span class="icon">🧾</span><span class="label">Ventas</span>
+      </a>
+    </nav>
+  </aside>
+  <!-- ===== /SIDEBAR ===== -->
+
+  <!-- ===== CONTENIDO ===== -->
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+  <!-- ===== /CONTENIDO ===== -->
+   <app-toast-container></app-toast-container>
+   <app-confirm-dialog></app-confirm-dialog>
+</div>

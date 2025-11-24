@@ -1,0 +1,5 @@
+package com.tienda.utilidades;
+
+public class GlobalExceptionHandler {
+
+}

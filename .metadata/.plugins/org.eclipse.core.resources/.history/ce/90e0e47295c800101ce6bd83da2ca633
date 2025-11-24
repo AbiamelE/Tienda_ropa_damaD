@@ -1,0 +1,27 @@
+package com.tienda.usuarios.dao;
+
+import com.tienda.usuarios.model.Rol;
+import com.tienda.usuarios.model.UsuarioRol;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface UsuarioRolRepository extends JpaRepository<UsuarioRol, Long> {
+	
+	  @Query(value = """
+		      SELECT ur.*
+		      FROM USUARIOROL ur
+		      WHERE ur.id_usuario = :idUsuario
+		      """, nativeQuery = true)
+		  List<UsuarioRol> findByUsuarioIdNative(@Param("idUsuario") Long idUsuario);
+
+		  @Query(value = """
+		      SELECT r.*
+		      FROM ROL r
+		      INNER JOIN USUARIOROL ur ON ur.id_rol = r.id_rol
+		      WHERE ur.id_usuario = :idUsuario
+		      """, nativeQuery = true)
+		  List<Rol> rolesDirectosPorUsuario(@Param("idUsuario") Long idUsuario);
+}

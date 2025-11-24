@@ -14,10 +14,10 @@ public class Usuario {
   @Column(name = "nombre", length = 120, nullable = false)
   private String nombre;
 
-  @Column(name = "email", length = 120, unique = true)
+  @Column(name = "email", length = 160, nullable = false, unique = true)
   private String email;
 
-  @Column(name = "hash_pwd", length = 200, nullable = false)
+  @Column(name = "hash_pwd", length = 255, nullable = false)
   private String hashPwd;
 
   @Column(name = "activo")

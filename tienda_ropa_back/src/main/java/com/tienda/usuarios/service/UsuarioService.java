@@ -2,7 +2,7 @@ package com.tienda.usuarios.service;
 
 import com.tienda.usuarios.dao.*;
 import com.tienda.usuarios.model.*;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder; // requiere spring-security-crypto
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,7 +14,7 @@ public class UsuarioService {
   private final UsuarioRepository usuarioRepo;
   private final RolRepository rolRepo;
   private final UsuarioRolRepository usuarioRolRepo;
-  private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(); // para hash
+  private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
   public UsuarioService(UsuarioRepository usuarioRepo, RolRepository rolRepo, UsuarioRolRepository usuarioRolRepo) {
     this.usuarioRepo = usuarioRepo;
@@ -22,31 +22,35 @@ public class UsuarioService {
     this.usuarioRolRepo = usuarioRolRepo;
   }
 
-  // ------- Usuarios -------
+  // -------- Usuarios --------
   @Transactional(readOnly = true)
-  public List<Usuario> listarUsuarios() { return usuarioRepo.findAll(); }
+  public List<Usuario> listarUsuarios() {
+    return usuarioRepo.findAllNative();
+  }
 
   @Transactional
   public Usuario crearUsuario(Usuario u, String passwordPlano) {
-    if (u.getEmail() != null && usuarioRepo.existsByEmail(u.getEmail())) {
+    if (u.getEmail() != null && usuarioRepo.existsByEmailNative(u.getEmail()) == 1) {
       throw new IllegalArgumentException("Email ya registrado");
     }
-    u.setActivo(u.getActivo() == null ? Boolean.TRUE : u.getActivo());
     if (passwordPlano == null || passwordPlano.isBlank()) {
       throw new IllegalArgumentException("Password requerido");
     }
-    u.setHashPwd(encoder.encode(passwordPlano)); // guarda hash
+    u.setActivo(u.getActivo() == null ? Boolean.TRUE : u.getActivo());
+    u.setHashPwd(encoder.encode(passwordPlano));
     return usuarioRepo.save(u);
   }
 
   @Transactional
   public Usuario actualizarUsuario(Long id, Usuario cambios) {
-    Usuario db = usuarioRepo.findById(id)
+    Usuario db = usuarioRepo.findActivoById(id)
         .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
-    if (cambios.getNombre() != null) db.setNombre(cambios.getNombre());
-    if (cambios.getEmail() != null) db.setEmail(cambios.getEmail());
-    if (cambios.getActivo() != null) db.setActivo(cambios.getActivo());
-    return usuarioRepo.save(db);
+    String nombre = (cambios.getNombre() != null) ? cambios.getNombre() : db.getNombre();
+    String email  = (cambios.getEmail()  != null) ? cambios.getEmail()  : db.getEmail();
+    Boolean activo = (cambios.getActivo()!= null) ? cambios.getActivo() : db.getActivo();
+
+    usuarioRepo.updateUsuarioNative(id, nombre, email, activo);
+    return usuarioRepo.findActivoById(id).orElseThrow();
   }
 
   @Transactional
@@ -54,32 +58,46 @@ public class UsuarioService {
     if (passwordPlano == null || passwordPlano.isBlank()) {
       throw new IllegalArgumentException("Password requerido");
     }
-    Usuario db = usuarioRepo.findById(id)
+    usuarioRepo.findActivoById(id)
         .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
-    db.setHashPwd(encoder.encode(passwordPlano));
-    usuarioRepo.save(db);
+    usuarioRepo.updatePasswordNative(id, encoder.encode(passwordPlano));
   }
 
   @Transactional
-  public void eliminarUsuario(Long id) { usuarioRepo.deleteById(id); }
+  public void eliminarUsuario(Long id) {
+    usuarioRepo.findActivoById(id).orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));     // valida existencia
+    usuarioRepo.deleteByIdNative(id);
+  }
 
-  // ------- Roles -------
+  // -------- Roles --------
   @Transactional(readOnly = true)
-  public List<Rol> listarRoles() { return rolRepo.findAll(); }
+  public List<Rol> listarRoles() {
+    return rolRepo.findAllNative();
+  }
 
   @Transactional
-  public Rol crearRol(Rol r) { return rolRepo.save(r); }
+  public Rol crearRol(Rol r) {
+    return rolRepo.save(r);
+  }
 
-  // ------- Asignación de roles -------
+  // -------- Asignación de roles --------
   @Transactional
   public void asignarRol(Long idUsuario, Long idRol) {
-    Usuario u = usuarioRepo.findById(idUsuario)
+    // valida existencia 
+    usuarioRepo.findActivoById(idUsuario)
         .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
-    Rol r = rolRepo.findById(idRol)
+    rolRepo.findById(idRol)
         .orElseThrow(() -> new IllegalArgumentException("Rol no encontrado"));
+    // evitar duplicado
+    if (usuarioRolRepo.existsUsuarioRolNative(idUsuario, idRol) == 1) {
+      return; 
+    }
 
+    Usuario u = new Usuario(); u.setId(idUsuario);
+    Rol r = new Rol(); r.setId(idRol);
     UsuarioRol ur = new UsuarioRol();
-    ur.setUsuario(u); ur.setRol(r);
+    ur.setUsuario(u);
+    ur.setRol(r);
     usuarioRolRepo.save(ur);
   }
 
@@ -90,6 +108,17 @@ public class UsuarioService {
 
   @Transactional
   public void quitarRol(Long idUsuario, Long idRol) {
-    usuarioRolRepo.deleteByUsuarioIdAndRolId(idUsuario, idRol);
+    usuarioRolRepo.deleteByUsuarioIdAndRolIdNative(idUsuario, idRol);
+  }
+
+  // -------- Login --------
+  @Transactional(readOnly = true)
+  public Usuario validarLoginPorId(Long idUsuario, String passwordPlano) {
+    Usuario u = usuarioRepo.findActivoById(idUsuario)
+        .orElseThrow(() -> new IllegalArgumentException("Usuario o password inválidos"));
+    if (!encoder.matches(passwordPlano, u.getHashPwd())) {
+      throw new IllegalArgumentException("Usuario o password inválidos");
+    }
+    return u;
   }
 }
