@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -27,7 +28,7 @@ public class ApartadoService {
   }
 
   @Transactional(readOnly = true)
-  public List<Apartado> listar() { return apartadoRepo.findAll(); }
+  public List<Apartado> listar() { return apartadoRepo.findAllWithAbonos(); }
 
   @Transactional
   public Apartado crear(Long idCliente, BigDecimal total) {
@@ -36,6 +37,7 @@ public class ApartadoService {
 
     Apartado a = new Apartado();
     a.setFecha(LocalDateTime.now());
+    a.setFechaLimite(LocalDate.now().plusMonths(1));
     a.setTotal(total);
     a.setEstatus("ACTIVO");
 
@@ -75,7 +77,7 @@ public class ApartadoService {
 
   @Transactional(readOnly = true)
   public Apartado obtener(Long id) {
-    return apartadoRepo.findById(id)
+    return apartadoRepo.findByIdWithAbonos(id)
         .orElseThrow(() -> new IllegalArgumentException("Apartado no encontrado"));
   }
 
@@ -83,12 +85,10 @@ public class ApartadoService {
   public BigDecimal getSaldo(Long idApartado) {
     Apartado a = obtener(idApartado);
     BigDecimal total = a.getTotal() == null ? BigDecimal.ZERO : a.getTotal();
-    BigDecimal pagado = apartadoRepo.findById(idApartado)
-        .map(ap -> ap.getAbonos() == null ? BigDecimal.ZERO :
-            ap.getAbonos().stream()
-              .map(x -> x.getMonto() == null ? BigDecimal.ZERO : x.getMonto())
-              .reduce(BigDecimal.ZERO, BigDecimal::add))
-        .orElse(BigDecimal.ZERO);
+    BigDecimal pagado = a.getAbonos() == null ? BigDecimal.ZERO :
+        a.getAbonos().stream()
+          .map(x -> x.getMonto() == null ? BigDecimal.ZERO : x.getMonto())
+          .reduce(BigDecimal.ZERO, BigDecimal::add);
     return total.subtract(pagado);
   }
 

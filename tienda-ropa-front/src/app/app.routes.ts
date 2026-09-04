@@ -23,6 +23,26 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./dashboard/dashboard.component').then(m => m.DashboardComponent)
       },
+      { path: 'clientes',
+        loadComponent: () =>
+          import('./clientes/clientes.component').then(m => m.ClientesComponent)
+      },
+      { path: 'productos',
+        loadComponent: () =>
+          import('./productos/productos.component').then(m => m.ProductosComponent)
+      },
+      { path: 'ventas',
+        loadComponent: () =>
+          import('./ventas/ventas.component').then(m => m.VentasComponent)
+      },
+      { path: 'apartados',
+        loadComponent: () =>
+          import('./apartados/apartados.component').then(m => m.ApartadosComponent)
+      },
+      { path: 'reportes',
+        loadComponent: () =>
+          import('./reportes/reportes.component').then(m => m.ReportesComponent)
+      },
     ]
   },
   { path: '**', redirectTo: '' }

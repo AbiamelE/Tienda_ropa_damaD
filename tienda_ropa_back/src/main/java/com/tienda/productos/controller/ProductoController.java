@@ -2,9 +2,12 @@ package com.tienda.productos.controller;
 
 import com.tienda.productos.model.*;
 import com.tienda.productos.service.ProductoService;
+import com.tienda.ventas.model.MovimientoInv;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -43,5 +46,14 @@ public class ProductoController {
   @PostMapping("/inventario/{idVariante}/ajustar")
   public Inventario ajustarStock(@PathVariable Long idVariante, @RequestParam int delta) {
     return service.ajustarStock(idVariante, delta);
+  }
+
+  // MOVIMIENTOS
+  @GetMapping("/{idProducto}/movimientos")
+  public List<MovimientoInv> getMovimientos(@PathVariable Long idProducto,
+      @RequestParam(required = false) String tipo,
+      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+    return service.getMovimientos(idProducto, tipo, desde, hasta);
   }
 }

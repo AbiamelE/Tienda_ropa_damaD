@@ -2,9 +2,14 @@ package com.tienda.productos.service;
 
 import com.tienda.productos.dao.*;
 import com.tienda.productos.model.*;
+import com.tienda.ventas.dao.MovimientoInvRepository;
+import com.tienda.ventas.model.MovimientoInv;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -14,13 +19,16 @@ public class ProductoService {
   private final VarianteRepository varianteRepo;
   private final InventarioRepository inventarioRepo;
   private final FamiliaRepository familiaRepo;
+  private final MovimientoInvRepository movRepo;
 
   public ProductoService(ProductoRepository productoRepo, VarianteRepository varianteRepo,
-                         InventarioRepository inventarioRepo, FamiliaRepository familiaRepo) {
+                         InventarioRepository inventarioRepo, FamiliaRepository familiaRepo,
+                         MovimientoInvRepository movRepo) {
     this.productoRepo = productoRepo;
     this.varianteRepo = varianteRepo;
     this.inventarioRepo = inventarioRepo;
     this.familiaRepo = familiaRepo;
+    this.movRepo = movRepo;
   }
 
   @Transactional(readOnly = true)
@@ -69,5 +77,12 @@ public class ProductoService {
     int actual = inv.getExistencias() == null ? 0 : inv.getExistencias();
     inv.setExistencias(actual + delta);
     return inventarioRepo.save(inv);
+  }
+
+  @Transactional(readOnly = true)
+  public List<MovimientoInv> getMovimientos(Long idProducto, String tipo, LocalDate desde, LocalDate hasta) {
+    LocalDateTime dtDesde = desde != null ? desde.atStartOfDay() : null;
+    LocalDateTime dtHasta = hasta != null ? hasta.atTime(LocalTime.MAX) : null;
+    return movRepo.findMovimientosByProducto(idProducto, tipo, dtDesde, dtHasta);
   }
 }

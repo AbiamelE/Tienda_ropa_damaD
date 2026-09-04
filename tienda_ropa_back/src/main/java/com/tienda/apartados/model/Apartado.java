@@ -4,6 +4,7 @@ import com.tienda.clientes.model.Cliente;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -26,8 +27,11 @@ public class Apartado {
   @Column(name = "total", precision = 12, scale = 2)
   private BigDecimal total;
 
-  @Column(name = "estatus", length = 20) // ACTIVO / PAGADO / CANCELADO
+  @Column(name = "estatus", length = 20)
   private String estatus;
+
+  @Column(name = "fecha_limite")
+  private LocalDate fechaLimite;
 
   @OneToMany(mappedBy = "apartado", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Abono> abonos;
@@ -43,6 +47,8 @@ public class Apartado {
   public void setTotal(BigDecimal total) { this.total = total; }
   public String getEstatus() { return estatus; }
   public void setEstatus(String estatus) { this.estatus = estatus; }
+  public LocalDate getFechaLimite() { return fechaLimite; }
+  public void setFechaLimite(LocalDate fechaLimite) { this.fechaLimite = fechaLimite; }
   public List<Abono> getAbonos() { return abonos; }
   public void setAbonos(List<Abono> abonos) { this.abonos = abonos; }
 }

@@ -1,5 +1,6 @@
 package com.tienda.apartados.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -15,6 +16,7 @@ public class Abono {
 
   @ManyToOne(optional = false)
   @JoinColumn(name = "id_apartado")
+  @JsonIgnore
   private Apartado apartado;
 
   @Column(name = "monto", precision = 12, scale = 2, nullable = false)

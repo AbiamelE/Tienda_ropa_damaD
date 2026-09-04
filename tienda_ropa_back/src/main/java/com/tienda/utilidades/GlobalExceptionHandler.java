@@ -45,6 +45,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
   }
 
+  // 400 – IllegalState (reglas de negocio: stock insuficiente, apartado no activo, etc.)
+  @ExceptionHandler(IllegalStateException.class)
+  public ResponseEntity<ApiError> handleIllegalState(IllegalStateException ex, HttpServletRequest req) {
+    ApiError body = new ApiError(HttpStatus.BAD_REQUEST.value(), ex.getMessage(), req.getRequestURI());
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+  }
+
   // 400 – fallas de transacción por validaciones JPA
   @ExceptionHandler(TransactionSystemException.class)
   public ResponseEntity<ApiError> handleTx(TransactionSystemException ex, HttpServletRequest req) {

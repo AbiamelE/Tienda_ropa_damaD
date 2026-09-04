@@ -9,7 +9,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/usuarios")
-@CrossOrigin(origins = "*") // habilita peticiones desde cualquier front (Angular, etc.)
+
 public class UsuarioController {
 
   private final UsuarioService service;
@@ -20,7 +20,6 @@ public class UsuarioController {
 
   @GetMapping
   public List<Usuario> listarUsuarios() {
-    // usa findAllNative()
     return service.listarUsuarios();
   }
 

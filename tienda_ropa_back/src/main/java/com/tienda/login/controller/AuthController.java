@@ -1,22 +1,28 @@
 package com.tienda.login.controller;
 
+import com.tienda.config.JwtTokenProvider;
 import com.tienda.usuarios.model.Usuario;
 import com.tienda.usuarios.service.UsuarioService;
 import org.springframework.web.bind.annotation.*;
 
 record LoginIdRequest(Long idUsuario, String password) {}
-record LoginResponse(Long id, String nombre, String email) {}
+record LoginResponse(Long id, String nombre, String email, String token) {}
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
 public class AuthController {
   private final UsuarioService service;
-  public AuthController(UsuarioService service){ this.service = service; }
+  private final JwtTokenProvider jwt;
+
+  public AuthController(UsuarioService service, JwtTokenProvider jwt){
+    this.service = service;
+    this.jwt = jwt;
+  }
 
   @PostMapping("/login")
   public LoginResponse login(@RequestBody LoginIdRequest req){
     Usuario u = service.validarLoginPorId(req.idUsuario(), req.password());
-    return new LoginResponse(u.getId(), u.getNombre(), u.getEmail());
+    String token = jwt.generateToken(u.getId(), u.getNombre());
+    return new LoginResponse(u.getId(), u.getNombre(), u.getEmail(), token);
   }
 }

@@ -1,5 +1,6 @@
 package com.tienda.ventas.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.tienda.productos.model.Variante;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
@@ -14,6 +15,7 @@ public class VentaDet {
 
   @ManyToOne(optional = false)
   @JoinColumn(name = "id_venta")
+  @JsonIgnore
   private Venta venta;
 
   @ManyToOne(optional = false)

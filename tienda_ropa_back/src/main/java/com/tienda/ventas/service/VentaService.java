@@ -109,7 +109,7 @@ public class VentaService {
 
   @Transactional(readOnly = true)
   public Venta obtenerVenta(Long id) {
-    return ventaRepo.findById(id)
+    return ventaRepo.findByIdWithDetalles(id)
         .orElseThrow(() -> new IllegalArgumentException("Venta no encontrada"));
   }
 }
