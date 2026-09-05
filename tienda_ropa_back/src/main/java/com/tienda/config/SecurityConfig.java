@@ -3,6 +3,7 @@ package com.tienda.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -34,6 +35,10 @@ public class SecurityConfig {
         .requestMatchers("/api/auth/login").permitAll()
         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
         .anyRequest().authenticated()
+      )
+      .exceptionHandling(exceptions -> exceptions
+        .authenticationEntryPoint((request, response, authException) ->
+          response.sendError(HttpStatus.UNAUTHORIZED.value(), "Autenticación requerida"))
       )
       .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 

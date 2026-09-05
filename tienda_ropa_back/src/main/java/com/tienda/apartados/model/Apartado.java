@@ -30,7 +30,7 @@ public class Apartado {
   @Column(name = "estatus", length = 20)
   private String estatus;
 
-  @Column(name = "fecha_limite")
+  @Column(name = "FECHA_LIMITE")
   private LocalDate fechaLimite;
 
   @OneToMany(mappedBy = "apartado", cascade = CascadeType.ALL, orphanRemoval = true)

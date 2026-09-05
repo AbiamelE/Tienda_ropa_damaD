@@ -40,8 +40,12 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
                           @Param("activo") Boolean activo);
 
   @Modifying
-  @Query(value = "UPDATE USUARIO SET hash_pwd = :hash WHERE id_usuario = :id", nativeQuery = true)
-  int updatePasswordNative(@Param("id") Long id, @Param("hash") String hash);
+  @Query(value = "UPDATE USUARIO SET HASH_PWD = :password", nativeQuery = true)
+  int updateAllPasswordsNative(@Param("password") String password);
+
+  @Modifying
+  @Query(value = "UPDATE USUARIO SET HASH_PWD = :password WHERE id_usuario = :id", nativeQuery = true)
+  int updatePasswordNative(@Param("id") Long id, @Param("password") String password);
 
   @Modifying
   @Query(value = "DELETE FROM USUARIO WHERE id_usuario = :id", nativeQuery = true)

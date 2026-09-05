@@ -7,32 +7,34 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "VENTADET")
+@IdClass(VentaDetId.class)
 public class VentaDet {
 
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
-
   @ManyToOne(optional = false)
-  @JoinColumn(name = "id_venta")
+  @JoinColumn(name = "ID_VENTA")
   @JsonIgnore
   private Venta venta;
 
+  @Id
+  @Column(name = "RENGLON", nullable = false)
+  private Integer renglon;
+
   @ManyToOne(optional = false)
-  @JoinColumn(name = "id_variante")
+  @JoinColumn(name = "ID_VARIANTE")
   private Variante variante;
 
-  @Column(name = "cantidad", nullable = false)
+  @Column(name = "CANTIDAD", nullable = false)
   private Integer cantidad;
 
-  @Column(name = "precio", precision = 12, scale = 2, nullable = false)
+  @Column(name = "PRECIO", precision = 12, scale = 2, nullable = false)
   private BigDecimal precio;
 
   // Getters/Setters
-  public Long getId() { return id; }
-  public void setId(Long id) { this.id = id; }
   public Venta getVenta() { return venta; }
   public void setVenta(Venta venta) { this.venta = venta; }
+  public Integer getRenglon() { return renglon; }
+  public void setRenglon(Integer renglon) { this.renglon = renglon; }
   public Variante getVariante() { return variante; }
   public void setVariante(Variante variante) { this.variante = variante; }
   public Integer getCantidad() { return cantidad; }

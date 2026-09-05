@@ -41,7 +41,16 @@ public class NotificacionService {
       "JOIN PRODUCTO p ON v.id_producto = p.id_producto " +
       "WHERE i.existencias < i.min";
 
-    List<Object[]> rows = em.createNativeQuery(sql).getResultList();
+    try {
+      List<Object[]> rows = em.createNativeQuery(sql).getResultList();
+      return construirAlertasStock(rows);
+    } catch (RuntimeException ex) {
+      log.error("[Notificaciones][STOCK_BAJO] Falló la consulta sobre INVENTARIO, VARIANTE y PRODUCTO. SQL={}", sql, ex);
+      throw ex;
+    }
+  }
+
+  private List<NotificacionDto> construirAlertasStock(List<Object[]> rows) {
     List<NotificacionDto> result = new ArrayList<>();
 
     for (Object[] r : rows) {
@@ -68,11 +77,20 @@ public class NotificacionService {
   @SuppressWarnings("unchecked")
   private List<NotificacionDto> apartadosProximosVencer() {
     String sql =
-      "SELECT a.id_apartado, a.fecha_limite, COALESCE(c.nombre, 'Mostrador') " +
-      "FROM APARTADO a LEFT JOIN CLIENTE c ON a.id_cliente = c.id_cliente " +
-      "WHERE a.estatus = 'ACTIVO' AND a.fecha_limite BETWEEN CAST(GETDATE() AS DATE) AND DATEADD(DAY, 5, CAST(GETDATE() AS DATE))";
+      "SELECT a.ID_APARTADO, a.FECHA_LIMITE, COALESCE(c.NOMBRE, 'Mostrador') " +
+      "FROM APARTADO a LEFT JOIN CLIENTE c ON a.ID_CLIENTE = c.ID_CLIENTE " +
+      "WHERE a.ESTATUS = 'ACTIVO' AND a.FECHA_LIMITE BETWEEN CAST(GETDATE() AS DATE) AND DATEADD(DAY, 5, CAST(GETDATE() AS DATE))";
 
-    List<Object[]> rows = em.createNativeQuery(sql).getResultList();
+    try {
+      List<Object[]> rows = em.createNativeQuery(sql).getResultList();
+      return construirAlertasApartados(rows);
+    } catch (RuntimeException ex) {
+      log.error("[Notificaciones][APARTADO_VENCE] Falló la consulta sobre APARTADO o CLIENTE. SQL={}", sql, ex);
+      throw ex;
+    }
+  }
+
+  private List<NotificacionDto> construirAlertasApartados(List<Object[]> rows) {
     List<NotificacionDto> result = new ArrayList<>();
 
     for (Object[] r : rows) {

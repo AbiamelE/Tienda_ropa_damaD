@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { forkJoin } from 'rxjs';
 import { FormControl } from '@angular/forms';
@@ -15,7 +15,7 @@ import { PaginationComponent } from '../shared/pagination.component';
 @Component({
   selector: 'app-apartados',
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginationComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, PaginationComponent],
   template: `
     <div class="head">
       <h2>Gestión de Apartados</h2>

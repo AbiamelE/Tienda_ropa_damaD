@@ -3,7 +3,7 @@ export interface Usuario {
   nombre: string;
   email: string;
   activo?: boolean;
-  hashPwd?: string; // viene en el JSON, no lo mostramos
+  password?: string; // viene en el JSON, no lo mostramos
 }
 
 export interface Rol {

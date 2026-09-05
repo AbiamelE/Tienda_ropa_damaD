@@ -2,7 +2,6 @@ package com.tienda.usuarios.service;
 
 import com.tienda.usuarios.dao.*;
 import com.tienda.usuarios.model.*;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,7 +13,6 @@ public class UsuarioService {
   private final UsuarioRepository usuarioRepo;
   private final RolRepository rolRepo;
   private final UsuarioRolRepository usuarioRolRepo;
-  private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
   public UsuarioService(UsuarioRepository usuarioRepo, RolRepository rolRepo, UsuarioRolRepository usuarioRolRepo) {
     this.usuarioRepo = usuarioRepo;
@@ -37,7 +35,7 @@ public class UsuarioService {
       throw new IllegalArgumentException("Password requerido");
     }
     u.setActivo(u.getActivo() == null ? Boolean.TRUE : u.getActivo());
-    u.setHashPwd(encoder.encode(passwordPlano));
+    u.setPassword(passwordPlano);
     return usuarioRepo.save(u);
   }
 
@@ -60,12 +58,20 @@ public class UsuarioService {
     }
     usuarioRepo.findActivoById(id)
         .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
-    usuarioRepo.updatePasswordNative(id, encoder.encode(passwordPlano));
+    usuarioRepo.updatePasswordNative(id, passwordPlano);
+  }
+
+@Transactional
+  public void setPasswordGeneric(String passwordGenerico) {
+    if (passwordGenerico == null || passwordGenerico.isBlank()) {
+      throw new IllegalArgumentException("Password genérico requerido");
+    }
+    usuarioRepo.updateAllPasswordsNative(passwordGenerico);
   }
 
   @Transactional
   public void eliminarUsuario(Long id) {
-    usuarioRepo.findActivoById(id).orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));     // valida existencia
+    usuarioRepo.findActivoById(id).orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
     usuarioRepo.deleteByIdNative(id);
   }
 
@@ -116,7 +122,7 @@ public class UsuarioService {
   public Usuario validarLoginPorId(Long idUsuario, String passwordPlano) {
     Usuario u = usuarioRepo.findActivoById(idUsuario)
         .orElseThrow(() -> new IllegalArgumentException("Usuario o password inválidos"));
-    if (!encoder.matches(passwordPlano, u.getHashPwd())) {
+    if (!passwordPlano.equals(u.getPassword())) {
       throw new IllegalArgumentException("Usuario o password inválidos");
     }
     return u;

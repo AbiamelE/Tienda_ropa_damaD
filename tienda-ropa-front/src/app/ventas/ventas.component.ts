@@ -72,12 +72,20 @@ import { NotifyService } from '../shared/notify.service';
 
     <div *ngIf="tab==='historial'" class="card-form">
       <div class="busq">
-        <input type="number" placeholder="ID de venta..." [(ngModel)]="ventaId" />
-        <button class="btn" (click)="buscarVenta()" [disabled]="!ventaId">Buscar</button>
+       <input type="number" placeholder="ID de venta..." [(ngModel)]="ventaId" />
+       <button class="btn" (click)="buscarVenta()" [disabled]="!ventaId">Buscar</button>
       </div>
-      <div *ngIf="ventaResp as v" class="vd">
+      <div class="busq fechas">
+        <label>Fecha exacta <input type="date" [(ngModel)]="fechaConsulta" /></label>
+        <label>Desde <input type="date" [(ngModel)]="desdeConsulta" /></label>
+        <label>Hasta <input type="date" [(ngModel)]="hastaConsulta" /></label>
+        <button class="btn" (click)="buscarPorFechas()">Buscar por fecha</button>
+        <button class="btn ghost" (click)="limpiarBusquedaFechas()">Limpiar</button>
+      </div>
+      <div *ngFor="let v of ventasResp" class="vd">
         <div class="vd-h"><strong>Venta #{{ v.id }}</strong> <small>{{ v.fecha }}</small></div>
         <div class="vd-c"><small>Cliente: </small><strong>{{ v.cliente?.nombre || 'Mostrador' }}</strong></div>
+        <div class="vd-c"><small>Registró: </small><strong>{{ v.usuario?.nombre || '-' }}</strong></div>
         <div class="itbl">
           <div class="itr ih"><span>Producto</span><span>Variante</span><span>Cant</span><span>Precio</span><span>Subtotal</span></div>
           <div class="itr" *ngFor="let d of v.detalles">
@@ -154,7 +162,9 @@ import { NotifyService } from '../shared/notify.service';
     .empty{text-align:center;padding:24px;color:#999}
     .total-row{text-align:right;padding:12px 8px 0;font-size:18px}
     .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
-    .busq{display:flex;gap:10px;margin-bottom:16px}
+     .busq{display:flex;gap:10px;margin-bottom:16px}
+     .fechas{align-items:end;flex-wrap:wrap}
+     .fechas label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#666}
     .busq input{flex:1;max-width:200px;padding:8px 12px;border:1px solid rgba(0,0,0,.12);border-radius:8px;font-size:14px}
     .busq input:focus{outline:none;border-color:#8e6cc6}
     .vd{border-top:1px solid rgba(0,0,0,.08);padding-top:16px}
@@ -219,7 +229,10 @@ export class VentasComponent implements OnInit {
   }
 
   ventaId: number | null = null;
-  ventaResp: any = null;
+  ventasResp: any[] = [];
+  fechaConsulta = '';
+  desdeConsulta = '';
+  hastaConsulta = '';
   errBusq = '';
 
   ngOnInit() {
@@ -304,10 +317,43 @@ export class VentasComponent implements OnInit {
   buscarVenta() {
     if (!this.ventaId) return;
     this.errBusq = '';
-    this.ventaResp = null;
+    this.ventasResp = [];
     this.ventasSvc.obtener(this.ventaId).subscribe({
-      next: (v) => this.ventaResp = v,
+      next: (v) => this.ventasResp = [v],
       error: () => this.errBusq = 'Venta no encontrada'
     });
+  }
+
+  buscarPorFechas() {
+    this.errBusq = '';
+    this.ventasResp = [];
+    const filtros = {
+      fecha: this.fechaConsulta || undefined,
+      desde: this.desdeConsulta || undefined,
+      hasta: this.hastaConsulta || undefined
+    };
+    if (!filtros.fecha && !filtros.desde && !filtros.hasta) {
+      this.errBusq = 'Indica una fecha o un rango de fechas';
+      return;
+    }
+    if (filtros.fecha && (filtros.desde || filtros.hasta)) {
+      this.errBusq = 'Usa fecha exacta o rango, no ambos';
+      return;
+    }
+    this.ventasSvc.buscarPorFechas(filtros).subscribe({
+      next: (ventas) => {
+        this.ventasResp = ventas;
+        if (ventas.length === 0) this.errBusq = 'No hay ventas en ese período';
+      },
+      error: (err) => this.errBusq = err?.error?.error || 'No se pudieron consultar las ventas'
+    });
+  }
+
+  limpiarBusquedaFechas() {
+    this.fechaConsulta = '';
+    this.desdeConsulta = '';
+    this.hastaConsulta = '';
+    this.ventasResp = [];
+    this.errBusq = '';
   }
 }

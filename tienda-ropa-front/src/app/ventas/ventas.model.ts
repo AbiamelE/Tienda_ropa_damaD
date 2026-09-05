@@ -13,6 +13,7 @@ export interface VentaResponse {
   id: number;
   fecha: string;
   cliente?: { id: number; nombre: string };
+  usuario?: { id: number; nombre: string };
   total: number;
   detalles: VentaDetResponse[];
 }

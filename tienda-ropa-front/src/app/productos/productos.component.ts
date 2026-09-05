@@ -92,12 +92,12 @@ import { PaginationComponent } from '../shared/pagination.component';
                     <div class="vt-color">{{ item.variante.color || '—' }}</div>
                     <div class="vt-cb">{{ item.variante.codigoBarras || '—' }}</div>
                     <div class="vt-stock">
-                      <span class="stock-val" [class.stock-bajo]="item.inventario?.existencias !== undefined && item.inventario.existencias <= 3">
-                        {{ item.inventario?.existencias ?? 0 }}
+                      <span class="stock-val" [class.stock-bajo]="item.inventario.existencias !== undefined && item.inventario.existencias <= 3">
+                        {{ item.inventario.existencias ?? 0 }}
                       </span>
                       <button class="btn-tiny" (click)="ajustarStock(item.variante.id!, -1); $event.stopPropagation()" title="Restar 1">−</button>
                       <button class="btn-tiny" (click)="ajustarStock(item.variante.id!, 1); $event.stopPropagation()" title="Sumar 1">+</button>
-                      <button class="btn-tiny adj" (click)="abrirAjusteStock(item.variante.id!, item.inventario?.existencias ?? 0); $event.stopPropagation()" title="Ajustar cantidad">✎</button>
+                      <button class="btn-tiny adj" (click)="abrirAjusteStock(item.variante.id!, item.inventario.existencias ?? 0); $event.stopPropagation()" title="Ajustar cantidad">✎</button>
                     </div>
                     <div class="vt-actions"></div>
                   </div>

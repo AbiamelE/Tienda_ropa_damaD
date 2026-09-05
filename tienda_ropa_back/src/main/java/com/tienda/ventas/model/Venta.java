@@ -1,6 +1,8 @@
 package com.tienda.ventas.model;
 
 import com.tienda.clientes.model.Cliente;
+import com.tienda.usuarios.model.Usuario;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -19,13 +21,18 @@ public class Venta {
   private LocalDateTime fecha;
 
   @ManyToOne
-  @JoinColumn(name = "id_cliente")
+  @JoinColumn(name = "ID_CLIENTE")
   private Cliente cliente; 
+
+  @ManyToOne(optional = false)
+  @JoinColumn(name = "ID_USUARIO", nullable = false)
+  @JsonIgnoreProperties({"password"})
+  private Usuario usuario;
 
   @Column(name = "total", precision = 12, scale = 2)
   private BigDecimal total;
 
-  @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
+  @OneToMany(mappedBy = "venta")
   private List<VentaDet> detalles;
 
   // Getters/Setters
@@ -35,6 +42,8 @@ public class Venta {
   public void setFecha(LocalDateTime fecha) { this.fecha = fecha; }
   public Cliente getCliente() { return cliente; }
   public void setCliente(Cliente cliente) { this.cliente = cliente; }
+  public Usuario getUsuario() { return usuario; }
+  public void setUsuario(Usuario usuario) { this.usuario = usuario; }
   public BigDecimal getTotal() { return total; }
   public void setTotal(BigDecimal total) { this.total = total; }
   public List<VentaDet> getDetalles() { return detalles; }

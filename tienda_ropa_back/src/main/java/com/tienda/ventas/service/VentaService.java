@@ -12,11 +12,16 @@ import com.tienda.ventas.dao.VentaRepository;
 import com.tienda.ventas.model.MovimientoInv;
 import com.tienda.ventas.model.Venta;
 import com.tienda.ventas.model.VentaDet;
+import com.tienda.usuarios.model.Usuario;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class VentaService {
@@ -44,6 +49,7 @@ public class VentaService {
     // Fecha y total
     venta.setFecha(LocalDateTime.now());
     venta.setTotal(BigDecimal.ZERO);
+    venta.setUsuario(usuarioAutenticado());
 
     if (venta.getCliente() != null && venta.getCliente().getId() != null) {
       Cliente c = clienteRepo.findById(venta.getCliente().getId())
@@ -61,6 +67,7 @@ public class VentaService {
       throw new IllegalArgumentException("La venta debe tener al menos un detalle");
     }
 
+    int renglon = 1;
     for (VentaDet det : venta.getDetalles()) {
       if (det.getVariante() == null || det.getVariante().getId() == null) {
         throw new IllegalArgumentException("Cada detalle debe indicar la variante (id_variante)");
@@ -84,6 +91,7 @@ public class VentaService {
 
       // Completar y guardar detalle
       det.setVenta(venta);
+      det.setRenglon(renglon++);
       det.setVariante(var);
       if (det.getPrecio() == null) {
         throw new IllegalArgumentException("El precio en detalle es obligatorio");
@@ -111,5 +119,37 @@ public class VentaService {
   public Venta obtenerVenta(Long id) {
     return ventaRepo.findByIdWithDetalles(id)
         .orElseThrow(() -> new IllegalArgumentException("Venta no encontrada"));
+  }
+
+  private Usuario usuarioAutenticado() {
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    if (authentication == null || !(authentication.getPrincipal() instanceof Long userId)) {
+      throw new IllegalStateException("No se pudo identificar al usuario autenticado");
+    }
+    Usuario usuario = new Usuario();
+    usuario.setId(userId);
+    return usuario;
+  }
+
+  @Transactional(readOnly = true)
+  public List<Venta> buscarPorFechas(LocalDate fecha, LocalDate desde, LocalDate hasta) {
+    if (fecha != null && (desde != null || hasta != null)) {
+      throw new IllegalArgumentException("Usa fecha exacta o rango de fechas, no ambos");
+    }
+    if (fecha != null) {
+      desde = fecha;
+      hasta = fecha;
+    }
+    if (desde == null && hasta == null) {
+      throw new IllegalArgumentException("Indica una fecha o un rango de fechas");
+    }
+    if (desde == null) desde = hasta;
+    if (hasta == null) hasta = desde;
+    if (desde.isAfter(hasta)) {
+      throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la fecha final");
+    }
+
+    return ventaRepo.findByRangoFechaWithDetalles(
+        desde.atStartOfDay(), hasta.plusDays(1).atStartOfDay());
   }
 }
