@@ -126,16 +126,48 @@ import { PaginationComponent } from '../shared/pagination.component';
     </div>
 
     <div class="modal" *ngIf="mostrarAbono" (click)="cerrarAbono()">
-      <div class="card sm" (click)="$event.stopPropagation()">
-        <h3>Registrar Abono</h3>
-        <p *ngIf="apAbono as a">Apartado #{{ a.id }} - Saldo: {{ (saldos().get(a.id!) ?? 0) | currency }}</p>
-        <div class="field">
-          <label>Monto *</label>
-          <input type="number" [(ngModel)]="abonoMonto" min="0.01" step="0.01" />
+      <div class="card payment-card" (click)="$event.stopPropagation()">
+        <div class="payment-heading">
+          <span class="payment-icon">$</span>
+          <div>
+            <h3>Registrar abono</h3>
+            <p>Selecciona el método y registra el pago</p>
+          </div>
+        </div>
+        <div class="balance" *ngIf="apAbono as a">
+          <span>Apartado #{{ a.id }}</span>
+          <strong>{{ (saldos().get(a.id!) ?? 0) | currency }}</strong>
+          <small>Saldo pendiente</small>
+        </div>
+        <div class="field payment-method-field">
+          <label>Método de pago <span>*</span></label>
+          <div class="payment-options">
+            <label class="payment-option" [class.selected]="abonoMetodoPago === 'EFECTIVO'">
+              <input type="radio" name="metodoPago" value="EFECTIVO" [(ngModel)]="abonoMetodoPago" />
+              <span class="option-mark">$</span>
+              <span>Efectivo</span>
+            </label>
+            <label class="payment-option" [class.selected]="abonoMetodoPago === 'TARJETA'">
+              <input type="radio" name="metodoPago" value="TARJETA" [(ngModel)]="abonoMetodoPago" />
+              <span class="option-mark">▣</span>
+              <span>Tarjeta</span>
+            </label>
+          </div>
+        </div>
+        <div class="field amount-field">
+          <label for="abono-monto">Monto <span>*</span></label>
+          <div class="money-input" [class.disabled]="!abonoMetodoPago">
+            <span>$</span>
+            <input id="abono-monto" type="number" [(ngModel)]="abonoMonto"
+              min="0.01" step="0.01" [disabled]="!abonoMetodoPago"
+              placeholder="0.00" />
+          </div>
+          <small *ngIf="!abonoMetodoPago" class="hint">Selecciona un método para habilitar el monto</small>
         </div>
         <div class="fa">
           <button class="btn ghost" (click)="cerrarAbono()">Cancelar</button>
-          <button class="btn" (click)="guardarAbono()" [disabled]="!abonoMonto || abonoMonto<=0">Abonar</button>
+          <button class="btn" (click)="guardarAbono()"
+            [disabled]="!abonoMetodoPago || !abonoMonto || abonoMonto<=0">Confirmar abono</button>
         </div>
       </div>
     </div>
@@ -176,13 +208,35 @@ import { PaginationComponent } from '../shared/pagination.component';
     .dr-acc{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08)}
     .no-r{padding:48px 20px;text-align:center;color:#999;background:#f9f9f9;border-radius:8px}
     .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:500}
-    .card{width:min(480px,92vw);background:#fff;border-radius:14px;padding:20px;border:1px solid rgba(0,0,0,.08);box-shadow:0 18px 40px rgba(0,0,0,.25)}
-    .card.sm{width:min(360px,92vw)}
-    h3{margin:0 0 16px}
+     .card{width:min(480px,92vw);background:#fff;border-radius:14px;padding:20px;border:1px solid rgba(0,0,0,.08);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+     .payment-card{width:min(430px,92vw);padding:28px}
+     h3{margin:0 0 4px;font-size:21px}
     .field{margin:12px 0;position:relative}
-    label{display:block;font-weight:500;margin-bottom:4px}
+     label{display:block;font-weight:500;margin-bottom:4px}
+     label span{color:#8e6cc6}
     input{padding:10px 12px;border:1px solid rgba(0,0,0,.12);border-radius:8px;font-size:14px;width:100%;box-sizing:border-box}
-    input:focus{outline:none;border-color:#8e6cc6}
+     input:focus{outline:none;border-color:#8e6cc6}
+     .payment-heading{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+     .payment-heading p{margin:0;color:#8b8792;font-size:13px}
+     .payment-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#f0eafb;color:#8e6cc6;font-size:24px;font-weight:700}
+     .balance{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 16px;margin-bottom:20px;background:#faf8ff;border:1px solid #e7def8;border-radius:12px}
+     .balance strong{color:#6f43a7;font-size:18px}
+     .balance small{grid-column:2;color:#8b8792;text-align:right}
+     .payment-method-field{margin-top:0}
+     .payment-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+     .payment-option{display:flex;align-items:center;gap:8px;padding:11px 12px;margin:0;border:1px solid #dedbe5;border-radius:10px;color:#39333f;cursor:pointer;transition:.2s}
+     .payment-option:hover{border-color:#b99be1;background:#fcfaff}
+     .payment-option.selected{border-color:#8e6cc6;background:#f5effd;box-shadow:0 0 0 2px rgba(142,108,198,.12)}
+     .payment-option input{width:auto;margin:0;accent-color:#8e6cc6}
+     .option-mark{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#eee6fa;color:#8e6cc6;font-weight:700}
+     .amount-field{margin-top:18px}
+     .money-input{display:flex;align-items:center;border:1px solid #dedbe5;border-radius:10px;overflow:hidden;background:#fff;transition:.2s}
+     .money-input:focus-within{border-color:#8e6cc6;box-shadow:0 0 0 3px rgba(142,108,198,.12)}
+     .money-input>span{padding-left:13px;color:#8e6cc6;font-size:18px;font-weight:600}
+     .money-input input{border:0;border-radius:0;padding-left:8px}
+     .money-input input:focus{box-shadow:none}
+     .money-input.disabled{background:#f4f3f5;opacity:.7}
+     .hint{display:block;margin-top:6px;color:#918b99;font-size:12px}
     .drop{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:8px;max-height:160px;overflow-y:auto;z-index:10;box-shadow:0 8px 24px rgba(0,0,0,.12)}
     .di{padding:8px 12px;cursor:pointer;font-size:14px;border-bottom:1px solid rgba(0,0,0,.04)}
     .di:hover{background:rgba(142,108,198,.06)}
@@ -248,6 +302,7 @@ export class ApartadosComponent implements OnInit {
   mostrarAbono = false;
   apAbono: Apartado | null = null;
   abonoMonto = 0;
+  abonoMetodoPago: 'EFECTIVO' | 'TARJETA' | '' = '';
 
   ngOnInit() {
     this.cargarDatos();
@@ -312,13 +367,14 @@ export class ApartadosComponent implements OnInit {
   abrirAbono(a: Apartado) {
     this.apAbono = a;
     this.abonoMonto = 0;
+    this.abonoMetodoPago = '';
     this.mostrarAbono = true;
   }
   cerrarAbono() { this.mostrarAbono = false; this.apAbono = null; }
 
   guardarAbono() {
-    if (!this.apAbono?.id || !this.abonoMonto || this.abonoMonto <= 0) return;
-    this.api.abonar(this.apAbono.id, this.abonoMonto).subscribe({
+    if (!this.apAbono?.id || !this.abonoMetodoPago || !this.abonoMonto || this.abonoMonto <= 0) return;
+    this.api.abonar(this.apAbono.id, this.abonoMonto, this.abonoMetodoPago).subscribe({
       next: () => {
         this.notify.success('Abono registrado');
         this.cerrarAbono();

@@ -125,7 +125,7 @@ import { NotifyService } from '../shared/notify.service';
         </div>
         <div *ngIf="varSel" class="add-form">
           <label>Cant: <input type="number" [(ngModel)]="cant" min="1" /></label>
-          <label>Precio $: <input type="number" [(ngModel)]="precio" min="0" step="0.01" /></label>
+           <label>Precio establecido: <input type="number" [(ngModel)]="precio" readonly /></label>
           <button class="btn" (click)="agregarLinea()" [disabled]="!cant||!precio">Agregar</button>
         </div>
         <div class="form-actions"><button class="btn ghost" (click)="cerrarBusq()">Cerrar</button></div>
@@ -270,7 +270,10 @@ export class VentasComponent implements OnInit {
     if (p.id) this.productosSvc.listarVariantes(p.id).subscribe(v => this.vars = v);
   }
 
-  selVariante(v: Variante) { this.varSel = v; }
+   selVariante(v: Variante) {
+     this.varSel = v;
+     this.precio = v.producto?.precio ?? this.prodSel?.precio ?? 0;
+   }
 
   agregarLinea() {
     const p = this.prodSel;

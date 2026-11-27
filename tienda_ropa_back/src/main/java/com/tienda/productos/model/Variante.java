@@ -1,5 +1,6 @@
 package com.tienda.productos.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -24,6 +25,9 @@ public class Variante {
   @Column(name = "codigo_barras", unique = true, length = 50)
   private String codigoBarras;
 
+  @OneToOne(mappedBy = "variante", fetch = FetchType.EAGER)
+  private Inventario inventario;
+
   // Getters/Setters
   public Long getId() { return id; }
   public void setId(Long id) { this.id = id; }
@@ -35,4 +39,6 @@ public class Variante {
   public void setColor(String color) { this.color = color; }
   public String getCodigoBarras() { return codigoBarras; }
   public void setCodigoBarras(String codigoBarras) { this.codigoBarras = codigoBarras; }
+  public Inventario getInventario() { return inventario; }
+  public void setInventario(Inventario inventario) { this.inventario = inventario; }
 }

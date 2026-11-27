@@ -7,6 +7,7 @@ import com.tienda.ventas.model.MovimientoInv;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -37,6 +38,8 @@ public class ProductoService {
   @Transactional
   public Producto crearProducto(Producto p) {
     if (p.getSku() == null || p.getSku().isBlank()) throw new IllegalArgumentException("SKU obligatorio");
+    if (p.getPrecio() == null || p.getPrecio().compareTo(BigDecimal.ZERO) <= 0)
+      throw new IllegalArgumentException("El precio debe ser mayor que cero");
     if (productoRepo.existsBySku(p.getSku())) throw new IllegalArgumentException("SKU ya existe");
     if (p.getFamilia() != null && p.getFamilia().getId() != null) {
       Familia fam = familiaRepo.findById(p.getFamilia().getId())

@@ -167,9 +167,12 @@ import { PaginationComponent } from '../shared/pagination.component';
           <label> SKU *<input type="text" formControlName="sku" placeholder="Ej: VST-001" />
             <span class="field-error" *ngIf="prodForm.get('sku')?.hasError('required') && prodForm.get('sku')?.touched">Obligatorio</span>
           </label>
-          <label> Descripción *<input type="text" formControlName="descripcion" />
-            <span class="field-error" *ngIf="prodForm.get('descripcion')?.hasError('required') && prodForm.get('descripcion')?.touched">Obligatorio</span>
-          </label>
+           <label> Descripción *<input type="text" formControlName="descripcion" />
+             <span class="field-error" *ngIf="prodForm.get('descripcion')?.hasError('required') && prodForm.get('descripcion')?.touched">Obligatorio</span>
+           </label>
+           <label> Precio de venta *<input type="number" formControlName="precio" min="0.01" step="0.01" placeholder="$ 0.00" />
+             <span class="field-error" *ngIf="prodForm.get('precio')?.hasError('required') && prodForm.get('precio')?.touched">Obligatorio</span>
+           </label>
           <label> Familia
             <select formControlName="familiaId">
               <option [value]="">Sin familia</option>
@@ -356,7 +359,12 @@ export class ProductosComponent implements OnInit {
   // Producto form
   mostrarFormProducto = signal(false);
   guardandoProd = signal(false);
-  prodForm = this.fb.group({ sku: ['', Validators.required], descripcion: ['', Validators.required], familiaId: [''] });
+   prodForm = this.fb.group({
+     sku: ['', Validators.required],
+     descripcion: ['', Validators.required],
+     precio: [0, [Validators.required, Validators.min(0.01)]],
+     familiaId: ['']
+   });
 
   // Variante form
   mostrarFormVariante = signal(false);
@@ -423,7 +431,10 @@ export class ProductosComponent implements OnInit {
     this.api.listarVariantes(idProducto).subscribe({
       next: (variantes) => {
         this.variantesCargando[idProducto] = false;
-        this.variantesMap.set(idProducto, variantes.map(v => ({ variante: v, inventario: {} as Inventario })));
+         this.variantesMap.set(idProducto, variantes.map(v => ({
+           variante: v,
+           inventario: v.inventario ?? { existencias: 0 } as Inventario
+         })));
       },
       error: () => {
         this.variantesCargando[idProducto] = false;
@@ -452,7 +463,7 @@ export class ProductosComponent implements OnInit {
   // ===== PRODUCTO CRUD =====
 
   abrirNuevoProducto() {
-    this.prodForm.reset({ sku: '', descripcion: '', familiaId: '' });
+     this.prodForm.reset({ sku: '', descripcion: '', precio: 0, familiaId: '' });
     this.mostrarFormProducto.set(true);
   }
 
@@ -465,7 +476,7 @@ export class ProductosComponent implements OnInit {
     if (this.prodForm.invalid) return;
     this.guardandoProd.set(true);
     const val = this.prodForm.value;
-    const producto: Producto = { sku: val.sku!, descripcion: val.descripcion! };
+     const producto: Producto = { sku: val.sku!, descripcion: val.descripcion!, precio: val.precio! };
     if (val.familiaId) producto.familia = { id: +val.familiaId } as Familia;
 
     this.api.crearProducto(producto).subscribe({

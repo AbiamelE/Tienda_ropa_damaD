@@ -23,20 +23,21 @@ public class ReportesService {
   @Transactional(readOnly = true)
   public List<VentaPeriodo> ventasPorPeriodo(LocalDate inicio, LocalDate fin, String periodo) {
     String sql = switch (periodo.toUpperCase()) {
-      case "DIARIO" ->
-        "SELECT CONVERT(varchar, v.fecha, 23) as label, COUNT(*) as cantidad, COALESCE(SUM(v.total), 0) as total " +
-        "FROM VENTA v WHERE CAST(v.fecha AS DATE) >= :inicio AND CAST(v.fecha AS DATE) <= :fin " +
-        "GROUP BY CONVERT(varchar, v.fecha, 23) ORDER BY label";
-      case "SEMANAL" ->
-        "SELECT CONCAT('Sem ', DATEPART(WEEK, v.fecha), '/', DATEPART(YEAR, v.fecha)) as label, " +
-        "COUNT(*) as cantidad, COALESCE(SUM(v.total), 0) as total " +
-        "FROM VENTA v WHERE CAST(v.fecha AS DATE) >= :inicio AND CAST(v.fecha AS DATE) <= :fin " +
-        "GROUP BY DATEPART(YEAR, v.fecha), DATEPART(WEEK, v.fecha) " +
-        "ORDER BY DATEPART(YEAR, v.fecha), DATEPART(WEEK, v.fecha)";
-      default ->
-        "SELECT CONVERT(varchar(7), v.fecha, 23) as label, COUNT(*) as cantidad, COALESCE(SUM(v.total), 0) as total " +
-        "FROM VENTA v WHERE CAST(v.fecha AS DATE) >= :inicio AND CAST(v.fecha AS DATE) <= :fin " +
-        "GROUP BY CONVERT(varchar(7), v.fecha, 23) ORDER BY label";
+      case "DIARIO" -> "SELECT CONVERT(varchar, fecha, 23) label, SUM(venta) cantidad, " +
+        "COALESCE(SUM(ventas), 0) total, COALESCE(SUM(abonos), 0) abonos, COALESCE(SUM(monto), 0) ingresos " +
+        "FROM (SELECT fecha, total monto, 1 venta, total ventas, 0 abonos FROM VENTA WHERE CAST(fecha AS DATE) BETWEEN :inicio AND :fin " +
+        "UNION ALL SELECT fecha, monto, 0, 0, monto FROM ABONO WHERE CAST(fecha AS DATE) BETWEEN :inicio AND :fin) x " +
+        "GROUP BY CONVERT(varchar, fecha, 23) ORDER BY label";
+      case "SEMANAL" -> "SELECT CONCAT('Sem ', DATEPART(WEEK, fecha), '/', DATEPART(YEAR, fecha)) label, SUM(venta), " +
+        "COALESCE(SUM(ventas), 0), COALESCE(SUM(abonos), 0), COALESCE(SUM(monto), 0) " +
+        "FROM (SELECT fecha, total monto, 1 venta, total ventas, 0 abonos FROM VENTA WHERE CAST(fecha AS DATE) BETWEEN :inicio AND :fin " +
+        "UNION ALL SELECT fecha, monto, 0, 0, monto FROM ABONO WHERE CAST(fecha AS DATE) BETWEEN :inicio AND :fin) x " +
+        "GROUP BY DATEPART(YEAR, fecha), DATEPART(WEEK, fecha) ORDER BY DATEPART(YEAR, fecha), DATEPART(WEEK, fecha)";
+      default -> "SELECT CONVERT(varchar(7), fecha, 23) label, SUM(venta), COALESCE(SUM(ventas), 0), " +
+        "COALESCE(SUM(abonos), 0), COALESCE(SUM(monto), 0) " +
+        "FROM (SELECT fecha, total monto, 1 venta, total ventas, 0 abonos FROM VENTA WHERE CAST(fecha AS DATE) BETWEEN :inicio AND :fin " +
+        "UNION ALL SELECT fecha, monto, 0, 0, monto FROM ABONO WHERE CAST(fecha AS DATE) BETWEEN :inicio AND :fin) x " +
+        "GROUP BY CONVERT(varchar(7), fecha, 23) ORDER BY label";
     };
 
     Query q = em.createNativeQuery(sql);
@@ -46,14 +47,15 @@ public class ReportesService {
     @SuppressWarnings("unchecked")
     List<Object[]> rows = q.getResultList();
     return rows.stream()
-      .map(r -> new VentaPeriodo((String) r[0], ((Number) r[1]).longValue(), (BigDecimal) r[2]))
+      .map(r -> new VentaPeriodo((String) r[0], ((Number) r[1]).longValue(), (BigDecimal) r[2],
+          (BigDecimal) r[3], (BigDecimal) r[4]))
       .toList();
   }
 
   @Transactional(readOnly = true)
   public List<ProductoVendido> productosMasVendidos(int limite) {
     String sql =
-      "SELECT TOP :limite p.descripcion, va.talla, va.color, va.id_variante, " +
+      "SELECT p.descripcion, va.talla, va.color, va.id_variante, " +
       "COALESCE(SUM(vd.cantidad), 0) as cantidad, COALESCE(SUM(vd.cantidad * vd.precio), 0) as total " +
       "FROM VENTADET vd JOIN VARIANTE va ON vd.id_variante = va.id_variante " +
       "JOIN PRODUCTO p ON va.id_producto = p.id_producto " +
@@ -61,7 +63,7 @@ public class ReportesService {
       "ORDER BY SUM(vd.cantidad) DESC";
 
     Query q = em.createNativeQuery(sql);
-    q.setParameter("limite", limite);
+    q.setMaxResults(Math.max(1, limite));
 
     @SuppressWarnings("unchecked")
     List<Object[]> rows = q.getResultList();
@@ -75,13 +77,13 @@ public class ReportesService {
   @Transactional(readOnly = true)
   public List<ClienteFrecuente> clientesFrecuentes(int limite) {
     String sql =
-      "SELECT TOP :limite c.id_cliente, c.nombre, COUNT(v.id_venta) as ventas, COALESCE(SUM(v.total), 0) as total " +
+      "SELECT c.id_cliente, c.nombre, COUNT(v.id_venta) as ventas, COALESCE(SUM(v.total), 0) as total " +
       "FROM VENTA v JOIN CLIENTE c ON v.id_cliente = c.id_cliente " +
       "GROUP BY c.id_cliente, c.nombre " +
       "ORDER BY COUNT(v.id_venta) DESC";
 
     Query q = em.createNativeQuery(sql);
-    q.setParameter("limite", limite);
+    q.setMaxResults(Math.max(1, limite));
 
     @SuppressWarnings("unchecked")
     List<Object[]> rows = q.getResultList();
@@ -98,8 +100,11 @@ public class ReportesService {
       "SELECT " +
       "(SELECT COALESCE(SUM(total), 0) FROM VENTA WHERE CAST(fecha AS DATE) >= :inicio AND CAST(fecha AS DATE) <= :fin) as totalVentas, " +
       "(SELECT COALESCE(SUM(monto), 0) FROM ABONO WHERE CAST(fecha AS DATE) >= :inicio AND CAST(fecha AS DATE) <= :fin) as totalAbonos, " +
-      "(SELECT COALESCE(SUM(a.total - COALESCE((SELECT SUM(monto) FROM ABONO WHERE id_apartado = a.id_apartado), 0)), 0) " +
-      "FROM APARTADO a WHERE a.estatus = 'ACTIVO') as saldoPendiente";
+       "(SELECT COALESCE(SUM(a.total - COALESCE(ab.totalAbonos, 0)), 0) " +
+       "FROM APARTADO a " +
+       "LEFT JOIN (SELECT id_apartado, SUM(monto) as totalAbonos FROM ABONO GROUP BY id_apartado) ab " +
+       "ON ab.id_apartado = a.id_apartado " +
+       "WHERE a.estatus = 'ACTIVO') as saldoPendiente";
 
     Query q = em.createNativeQuery(sql);
     q.setParameter("inicio", inicio);

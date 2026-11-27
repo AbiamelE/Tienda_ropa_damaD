@@ -1,6 +1,8 @@
 package com.tienda.usuarios.controller;
 
-import com.tienda.usuarios.model.*;
+import com.tienda.usuarios.model.Rol;
+import com.tienda.usuarios.model.Usuario;
+import com.tienda.usuarios.model.UsuarioRol;
 import com.tienda.usuarios.service.UsuarioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;

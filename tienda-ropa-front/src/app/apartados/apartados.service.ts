@@ -22,8 +22,10 @@ export class ApartadosService {
     return this.http.post<Apartado>(this.base, null, { params });
   }
 
-  abonar(idApartado: number, monto: number): Observable<Abono> {
-    const params = new HttpParams().set('monto', monto);
+  abonar(idApartado: number, monto: number, metodoPago: string): Observable<Abono> {
+    const params = new HttpParams()
+      .set('monto', monto)
+      .set('metodoPago', metodoPago);
     return this.http.post<Abono>(this.base + '/' + idApartado + '/abonos', null, { params });
   }
 

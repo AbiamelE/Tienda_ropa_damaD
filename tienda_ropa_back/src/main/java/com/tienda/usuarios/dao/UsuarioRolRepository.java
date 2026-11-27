@@ -1,6 +1,5 @@
 package com.tienda.usuarios.dao;
 
-import com.tienda.usuarios.model.Rol;
 import com.tienda.usuarios.model.UsuarioRol;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
@@ -17,14 +16,14 @@ public interface UsuarioRolRepository extends JpaRepository<UsuarioRol, Long> {
       """, nativeQuery = true)
   List<UsuarioRol> findByUsuarioId(@Param("idUsuario") Long idUsuario);
 
-  // traer roles del usuario directamente 
+  // traer nombres de roles del usuario directamente
   @Query(value = """
-      SELECT r.*
+      SELECT r.nombre
       FROM ROL r
       INNER JOIN USUARIOROL ur ON ur.id_rol = r.id_rol
       WHERE ur.id_usuario = :idUsuario
       """, nativeQuery = true)
-  List<Rol> rolesDirectosPorUsuario(@Param("idUsuario") Long idUsuario);
+  List<String> nombresRolesPorUsuario(@Param("idUsuario") Long idUsuario);
 
   // validar duplicado 
   @Query(value = """

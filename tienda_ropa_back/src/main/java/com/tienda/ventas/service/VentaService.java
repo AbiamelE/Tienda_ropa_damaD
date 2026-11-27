@@ -93,9 +93,12 @@ public class VentaService {
       det.setVenta(venta);
       det.setRenglon(renglon++);
       det.setVariante(var);
-      if (det.getPrecio() == null) {
-        throw new IllegalArgumentException("El precio en detalle es obligatorio");
-      }
+       BigDecimal precioProducto = var.getProducto().getPrecio();
+       if (precioProducto == null || precioProducto.compareTo(BigDecimal.ZERO) <= 0) {
+         throw new IllegalStateException("El producto no tiene un precio configurado");
+       }
+       // El precio autorizado lo define el administrador en el producto.
+       det.setPrecio(precioProducto);
       ventaDetRepo.save(det);
 
       // Acumular total

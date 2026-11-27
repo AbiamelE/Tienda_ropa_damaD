@@ -87,7 +87,7 @@ export interface UsuarioFormData {
               <span [class.ok]="hasPasswordRequirement('uppercase')">✓ Mayúscula</span>
               <span [class.ok]="hasPasswordRequirement('lowercase')">✓ Minúscula</span>
               <span [class.ok]="hasPasswordRequirement('number')">✓ Número</span>
-              <span [class.ok]="hasPasswordRequirement('special')">✓ Especial (@$!%*?&)</span>
+              <span [class.ok]="hasPasswordRequirement('special')">✓ Especial (&#64;$!%*?&amp;)</span>
             </small>
           </div>
         </div>
@@ -282,6 +282,7 @@ export class UsuarioFormComponent {
   @Output() guardar$ = new EventEmitter<UsuarioFormData>();
   @Output() cancelar$ = new EventEmitter<void>();
 
+  private _fb = inject(FormBuilder);
   mostrarPassword = false;
   form = this._fb.group({
     nombre: ['', [Validators.required, Validators.minLength(2)]],
@@ -289,8 +290,6 @@ export class UsuarioFormComponent {
     activo: [true],
     password: ['']
   });
-
-  private _fb = inject(FormBuilder);
 
   ngOnInit() {
     if (this.modoEdicion && this.usuario) {

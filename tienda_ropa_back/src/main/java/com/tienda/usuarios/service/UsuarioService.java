@@ -1,9 +1,15 @@
 package com.tienda.usuarios.service;
 
-import com.tienda.usuarios.dao.*;
-import com.tienda.usuarios.model.*;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.tienda.usuarios.dao.RolRepository;
+import com.tienda.usuarios.dao.UsuarioRepository;
+import com.tienda.usuarios.dao.UsuarioRolRepository;
+import com.tienda.usuarios.model.Rol;
+import com.tienda.usuarios.model.Usuario;
+import com.tienda.usuarios.model.UsuarioRol;
 
 import java.util.List;
 
@@ -110,6 +116,11 @@ public class UsuarioService {
   @Transactional(readOnly = true)
   public List<UsuarioRol> rolesDeUsuario(Long idUsuario) {
     return usuarioRolRepo.findByUsuarioId(idUsuario);
+  }
+
+  @Transactional(readOnly = true)
+  public List<String> nombresRolesDeUsuario(Long idUsuario) {
+    return usuarioRolRepo.nombresRolesPorUsuario(idUsuario);
   }
 
   @Transactional

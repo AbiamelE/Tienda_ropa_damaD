@@ -50,9 +50,13 @@ public class ApartadoService {
   }
 
   @Transactional
-  public Abono abonar(Long idApartado, BigDecimal monto) {
+  public Abono abonar(Long idApartado, BigDecimal monto, String metodoPago) {
     if (monto == null || monto.compareTo(BigDecimal.ZERO) <= 0)
       throw new IllegalArgumentException("Monto de abono inválido");
+
+    if (metodoPago == null ||
+        (!"EFECTIVO".equalsIgnoreCase(metodoPago) && !"TARJETA".equalsIgnoreCase(metodoPago)))
+      throw new IllegalArgumentException("Método de pago inválido");
 
     Apartado a = obtener(idApartado);
     if (!"ACTIVO".equalsIgnoreCase(a.getEstatus()))
@@ -66,6 +70,7 @@ public class ApartadoService {
     ab.setApartado(a);
     ab.setMonto(monto);
     ab.setFecha(LocalDateTime.now());
+    ab.setMetodoPago(metodoPago.toUpperCase());
     abonoRepo.save(ab);
 
     if (getSaldo(a.getId()).compareTo(BigDecimal.ZERO) == 0) {

@@ -1,5 +1,6 @@
 package com.tienda.productos.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -13,6 +14,7 @@ public class Inventario {
   @OneToOne
   @MapsId
   @JoinColumn(name = "id_variante")
+  @JsonIgnore
   private Variante variante;
 
   @Column(name = "existencias")

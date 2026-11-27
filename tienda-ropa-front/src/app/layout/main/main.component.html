@@ -41,8 +41,9 @@
         <span class="icon">🏠</span><span class="label">Home</span>
       </a>
 
-      <a class="navbtn"
-         routerLink="/usuarios"
+       <a class="navbtn"
+          *ngIf="auth.hasRole('ADMIN')"
+          routerLink="/usuarios"
          routerLinkActive="active"
          [routerLinkActiveOptions]="{ exact: true }"
          (click)="ripple($event)">
@@ -81,8 +82,9 @@
         <span class="icon">📅</span><span class="label">Apartados</span>
       </a>
 
-      <a class="navbtn"
-         routerLink="/reportes"
+       <a class="navbtn"
+          *ngIf="auth.hasRole('ADMIN') || auth.hasRole('ADMINISTRATIVO')"
+          routerLink="/reportes"
          routerLinkActive="active"
          [routerLinkActiveOptions]="{ exact: true }"
          (click)="ripple($event)">

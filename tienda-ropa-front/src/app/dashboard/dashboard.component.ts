@@ -1,12 +1,13 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { ClientesService } from '../clientes/clientes.service';
 import { ProductosService } from '../productos/productos.service';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import { ApartadosService } from '../apartados/apartados.service';
 import { NotifyService } from '../shared/notify.service';
+import { AuthService } from '../auth/auth.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -41,7 +42,7 @@ import { NotifyService } from '../shared/notify.service';
           <a routerLink="/apartados" class="card-link">Gestionar</a>
         </div>
 
-        <div class="card users">
+        <div class="card users" *ngIf="auth.hasRole('ADMIN')">
           <div class="card-icon">&#128100;</div>
           <div class="card-num">{{ stats.usuarios }}</div>
           <div class="card-label">Usuarios</div>
@@ -107,6 +108,7 @@ export class DashboardComponent implements OnInit {
   private usuariosSvc = inject(UsuariosService);
   private apartadosSvc = inject(ApartadosService);
   private notify = inject(NotifyService);
+  public auth = inject(AuthService);
 
   stats = { clientes: 0, productos: 0, apartadosActivos: 0, usuarios: 0 };
   recientes: any[] = [];
@@ -115,7 +117,7 @@ export class DashboardComponent implements OnInit {
     forkJoin({
       clientes: this.clientesSvc.listar(),
       productos: this.productosSvc.listarProductos(),
-      usuarios: this.usuariosSvc.listar(),
+      usuarios: this.auth.hasRole('ADMIN') ? this.usuariosSvc.listar() : of([]),
       apartados: this.apartadosSvc.listar()
     }).subscribe({
       next: (res) => {

@@ -1,6 +1,7 @@
 package com.tienda.productos.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "PRODUCTO")
@@ -17,6 +18,9 @@ public class Producto {
   @Column(name = "descripcion", nullable = false, length = 200)
   private String descripcion;
 
+  @Column(name = "precio", precision = 12, scale = 2, nullable = false)
+  private BigDecimal precio;
+
   @ManyToOne
   @JoinColumn(name = "id_familia")
   private Familia familia;
@@ -31,6 +35,8 @@ public class Producto {
   public void setSku(String sku) { this.sku = sku; }
   public String getDescripcion() { return descripcion; }
   public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+  public BigDecimal getPrecio() { return precio; }
+  public void setPrecio(BigDecimal precio) { this.precio = precio; }
   public Familia getFamilia() { return familia; }
   public void setFamilia(Familia familia) { this.familia = familia; }
   public Boolean getActivo() { return activo; }

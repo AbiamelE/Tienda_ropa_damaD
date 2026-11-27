@@ -227,13 +227,12 @@ export class UsuarioPasswordComponent {
   @Output() guardar$ = new EventEmitter<string>();
   @Output() cancelar$ = new EventEmitter<void>();
 
+  private _fb = inject(FormBuilder);
   mostrarPassword = false;
   form = this._fb.group({
     password: ['', [Validators.required, minimalPasswordValidator()]],
     confirmPassword: ['', Validators.required]
   });
-
-  private _fb = inject(FormBuilder);
 
   isFieldInvalid(fieldName: string): boolean {
     const field = this.form.get(fieldName);
@@ -255,7 +254,7 @@ export class UsuarioPasswordComponent {
   passwordsNoMatch(): boolean {
     const pwd = this.form.get('password')?.value;
     const confirm = this.form.get('confirmPassword')?.value;
-    return pwd && confirm && pwd !== confirm;
+    return !!pwd && !!confirm && pwd !== confirm;
   }
 
   guardar() {

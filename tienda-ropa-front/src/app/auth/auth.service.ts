@@ -7,6 +7,7 @@ export interface LoginResponse {
   nombre: string;
   email: string;
   token: string;
+  roles?: string[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -42,7 +43,13 @@ export class AuthService {
     const saved = localStorage.getItem('user');
     if (saved) {
       try {
-        this._user.set(JSON.parse(saved));
+        const user = JSON.parse(saved) as LoginResponse;
+        // Los tokens anteriores al control por roles no contienen permisos válidos.
+        if (!Array.isArray(user.roles)) {
+          this.logout();
+          return;
+        }
+        this._user.set(user);
       } catch {
         this._user.set(null);
       }
@@ -55,5 +62,9 @@ export class AuthService {
 
   getToken(): string | null {
     return localStorage.getItem('token');
+  }
+
+  hasRole(role: string): boolean {
+    return (this._user()?.roles ?? []).some(r => r.toUpperCase() === role.toUpperCase());
   }
 }

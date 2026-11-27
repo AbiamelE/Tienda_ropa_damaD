@@ -10,7 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
+import java.util.stream.Collectors;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
@@ -33,8 +34,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
       String token = header.substring(7);
       if (jwtTokenProvider.validateToken(token)) {
         Long userId = jwtTokenProvider.getUserIdFromToken(token);
+        var authorities = jwtTokenProvider.getRolesFromToken(token).stream()
+            .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
+            .collect(Collectors.toList());
         var auth = new UsernamePasswordAuthenticationToken(
-            userId, null, Collections.emptyList());
+            userId, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(auth);
       }
     }

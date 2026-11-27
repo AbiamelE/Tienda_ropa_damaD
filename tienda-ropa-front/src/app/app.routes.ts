@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './auth/auth.guard';
+import { authGuard, roleGuard } from './auth/auth.guard';
 import { MainComponent } from './layout/main/main.component';
-import { UsuariosComponent } from './usuarios/usuario.component';
 
 export const routes: Routes = [
   {
@@ -14,10 +13,12 @@ export const routes: Routes = [
     component: MainComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'usuarios' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'usuarios',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
         loadComponent: () =>
-          import('./usuarios/usuario.component').then(m => m.UsuariosComponent)
+          import('./usuarios/usuarios.component').then(m => m.UsuariosComponent)
       },
       { path: 'dashboard',
         loadComponent: () =>
@@ -40,6 +41,8 @@ export const routes: Routes = [
           import('./apartados/apartados.component').then(m => m.ApartadosComponent)
       },
       { path: 'reportes',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'ADMINISTRATIVO'] },
         loadComponent: () =>
           import('./reportes/reportes.component').then(m => m.ReportesComponent)
       },

@@ -12,5 +12,6 @@ export interface Abono {
   id?: number;
   apartado?: { id: number };
   monto: number;
+  metodoPago?: 'EFECTIVO' | 'TARJETA';
   fecha?: string;
 }

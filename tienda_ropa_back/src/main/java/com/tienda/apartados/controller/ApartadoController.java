@@ -31,8 +31,9 @@ public class ApartadoController {
 
   @PostMapping("/{id}/abonos")
   @ResponseStatus(HttpStatus.CREATED)
-  public Abono abonar(@PathVariable Long id, @RequestParam BigDecimal monto){
-    return service.abonar(id, monto);
+  public Abono abonar(@PathVariable Long id, @RequestParam BigDecimal monto,
+                      @RequestParam String metodoPago){
+    return service.abonar(id, monto, metodoPago);
   }
 
   // Saldo

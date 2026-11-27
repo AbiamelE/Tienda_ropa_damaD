@@ -25,6 +25,9 @@ public class Abono {
   @Column(name = "fecha")
   private LocalDateTime fecha;
 
+  @Column(name = "METODO_PAGO", nullable = false, length = 30)
+  private String metodoPago;
+
   // Getters/Setters
   public Long getId() { return id; }
   public void setId(Long id) { this.id = id; }
@@ -34,4 +37,6 @@ public class Abono {
   public void setMonto(BigDecimal monto) { this.monto = monto; }
   public LocalDateTime getFecha() { return fecha; }
   public void setFecha(LocalDateTime fecha) { this.fecha = fecha; }
+  public String getMetodoPago() { return metodoPago; }
+  public void setMetodoPago(String metodoPago) { this.metodoPago = metodoPago; }
 }

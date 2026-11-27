@@ -2,6 +2,8 @@ export interface VentaPeriodo {
   label: string;
   cantidad: number;
   total: number;
+  abonos: number;
+  ingresos: number;
 }
 
 export interface ProductoVendido {

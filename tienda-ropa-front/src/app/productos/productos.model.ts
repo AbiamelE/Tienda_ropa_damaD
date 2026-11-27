@@ -7,6 +7,7 @@ export interface Producto {
   id?: number;
   sku: string;
   descripcion: string;
+  precio: number;
   familia?: Familia;
   activo?: boolean;
 }
@@ -17,6 +18,7 @@ export interface Variante {
   talla?: string;
   color?: string;
   codigoBarras?: string;
+  inventario?: Inventario;
 }
 
 export interface Inventario {
